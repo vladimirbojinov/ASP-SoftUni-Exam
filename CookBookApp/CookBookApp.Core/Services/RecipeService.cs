@@ -95,7 +95,7 @@ public class RecipeService(
         return filteredRecipes;
     }
 
-    public async Task<bool> DeleteRecipe(int id)
+    public async Task<bool> DeleteRecipeAsync(int id)
     {
         Recipe? recipe = await recipeRepository.GetByIdAsync(id);
 
@@ -106,7 +106,7 @@ public class RecipeService(
         return true;
     }
 
-    public async Task<RecipeDetailsModel?> GetRecipeDetailsAsync(int id)
+    public async Task<RecipeDetailsModel?> GetRecipeForDetailsAsync(int id)
     {
         Recipe? recipe = await recipeRepository.GetFullRecipeAsync(id);
 
@@ -134,7 +134,7 @@ public class RecipeService(
         };
     }
 
-    public async Task<RecipeIndexModel[]> GetRecipeIndexAsync()
+    public async Task<RecipeIndexModel[]> GetRecipeForIndexAsync()
     {
         return await recipeRepository
             .GetAllAsNoTracking()
@@ -153,7 +153,7 @@ public class RecipeService(
             .ToArrayAsync();
     }
 
-    public async Task<RecipeInputModel> GetRecipeForCreationAsync()
+    public async Task<RecipeInputModel> GetRecipeForCreateAsync()
     {
         return new RecipeInputModel()
         {

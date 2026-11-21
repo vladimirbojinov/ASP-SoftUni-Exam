@@ -5,11 +5,11 @@ namespace CookBookApp.Core.Contracts;
 
 public interface IRecipeService
 {
-    Task<RecipeIndexModel[]> GetRecipeIndexAsync();
+    Task<RecipeIndexModel[]> GetRecipeForIndexAsync();
 
-    Task<RecipeDetailsModel?> GetRecipeDetailsAsync(int id);
+    Task<RecipeDetailsModel?> GetRecipeForDetailsAsync(int id);
 
-    Task<RecipeInputModel> GetRecipeForCreationAsync();
+    Task<RecipeInputModel> GetRecipeForCreateAsync();
 
     Task<RecipeInputModel?> GetRecipeForEditAsync(int id);
 
@@ -17,7 +17,7 @@ public interface IRecipeService
 
     Task<RecipeIndexModel[]> SearchAsync(string? nameFilter, int? categoryId);
 
-    Task<bool> DeleteRecipe(int id);
+    Task<bool> DeleteRecipeAsync(int id);
 
     Task CreateRecipeAsync(RecipeInputModel model);
 

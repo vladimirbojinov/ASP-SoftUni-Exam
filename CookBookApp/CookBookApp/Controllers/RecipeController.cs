@@ -15,7 +15,7 @@ public class RecipeController(
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        RecipeIndexModel[] recipes = await recipeService.GetRecipeIndexAsync();
+        RecipeIndexModel[] recipes = await recipeService.GetRecipeForIndexAsync();
 
         ViewData["CategoriesDropDown"] = await categoryService.GetDropDownAsync();
 
@@ -26,7 +26,7 @@ public class RecipeController(
     public async Task<IActionResult> Create()
     {
         return View(
-            await recipeService.GetRecipeForCreationAsync()
+            await recipeService.GetRecipeForCreateAsync()
         );
     }
 
@@ -55,7 +55,7 @@ public class RecipeController(
     [HttpGet]
     public async Task<IActionResult> Details(int id)
     {
-        RecipeDetailsModel? model = await recipeService.GetRecipeDetailsAsync(id);
+        RecipeDetailsModel? model = await recipeService.GetRecipeForDetailsAsync(id);
 
         if (model is null) return NotFound();
 
@@ -120,7 +120,7 @@ public class RecipeController(
     [HttpPost]
     public async Task<IActionResult> DeleteConfirm(int id)
     {
-        await recipeService.DeleteRecipe(id);
+        await recipeService.DeleteRecipeAsync(id);
 
         return RedirectToAction(nameof(Index));
     }
