@@ -19,8 +19,6 @@ public interface IRecipeService
 
     Task<bool> DeleteRecipe(int id);
 
-    Task<Recipe?> GetFullRecipeAsync(int id);
-
     Task CreateRecipeAsync(RecipeInputModel model);
 
     Task EditRecipeAsync(RecipeInputModel model);

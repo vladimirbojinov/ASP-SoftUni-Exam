@@ -16,15 +16,6 @@ public class RecipeService(
     IIngredientRepository ingredientRepository
 ) : IRecipeService
 {
-    public async Task<Recipe?> GetFullRecipeAsync(int id)
-    {
-        return await recipeRepository.GetAll()
-            .Include(r => r.Category)
-            .Include(r => r.RecipesIngredients)
-            .ThenInclude(r => r.Ingredient)
-            .SingleOrDefaultAsync(r => r.Id == id);
-    }
-
     public async Task CreateRecipeAsync(RecipeInputModel model)
     {
         if (await categoryRepository.ExistsByIdAsync(model.CategoryId) == false)
@@ -117,7 +108,7 @@ public class RecipeService(
 
     public async Task<RecipeDetailsModel?> GetRecipeDetailsAsync(int id)
     {
-        Recipe? recipe = await GetFullRecipeAsync(id);
+        Recipe? recipe = await recipeRepository.GetFullRecipeAsync(id);
 
         if (recipe is null) return null;
 
@@ -175,7 +166,7 @@ public class RecipeService(
 
     public async Task<RecipeInputModel?> GetRecipeForEditAsync(int id)
     {
-        Recipe? recipe = await GetFullRecipeAsync(id);
+        Recipe? recipe = await recipeRepository.GetFullRecipeAsync(id);
 
         if (recipe is null) return null;
 
