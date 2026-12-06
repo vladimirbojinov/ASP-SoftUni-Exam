@@ -1,10 +1,11 @@
 ﻿using CookBookApp.DTOs.Ingredient;
+using CookBookApp.GCommon.Common;
 
 namespace CookBookApp.Core.Contracts;
 
 public interface IIngredientService
 {
-    Task<IngredientIndexModel[]> GetIngredientForIndexAsync();
+    Task<PaginationResult<IngredientIndexModel>> GetIngredientForIndexAsync(int pageNumber);
 
     Task<IngredientCreateModel> GetIngredientForCreateAsync();
 

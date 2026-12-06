@@ -1,8 +1,10 @@
 ﻿using CookBookApp.Core.Contracts;
 using CookBookApp.Data.Repository.Contracts;
 using CookBookApp.DTOs.Ingredient;
+using CookBookApp.GCommon.Common;
 using CookBookApp.Models;
 using Microsoft.EntityFrameworkCore;
+using static CookBookApp.GCommon.Constants.ApplicationConstants.PageSize;
 
 namespace CookBookApp.Core.Services;
 
@@ -72,18 +74,27 @@ public class IngredientService(IIngredientRepository ingredientRepository) : IIn
         };
     }
 
-    public async Task<IngredientIndexModel[]> GetIngredientForIndexAsync()
+    public async Task<PaginationResult<IngredientIndexModel>> GetIngredientForIndexAsync(int pageNumber)
     {
-        return await ingredientRepository
-            .GetAllAsNoTracking()
-            .OrderBy(i => i.Name)
-            .Select(i => new IngredientIndexModel()
-            {
-                Id = i.Id,
-                Name = i.Name,
-                RecipesCount = i.RecipesIngredients.Count
-            })
-            .ToArrayAsync();
+        pageNumber = Math.Max(pageNumber, 1);
+
+        IQueryable<Ingredient> ingredients = ingredientRepository.GetAllAsNoTracking();
+
+        return new PaginationResult<IngredientIndexModel>(
+            await ingredients
+                .Select(i => new IngredientIndexModel()
+                {
+                    Id = i.Id,
+                    Name = i.Name,
+                    RecipesCount = i.RecipesIngredients.Count
+                })
+                .Skip((pageNumber - 1) * IngredientPageSize)
+                .Take(IngredientPageSize)
+                .ToArrayAsync(),
+            await ingredients.CountAsync(),
+            pageNumber,
+            IngredientPageSize
+        );
     }
 
     public async Task<IngredientDropDown[]> GetDropDownAsync()
