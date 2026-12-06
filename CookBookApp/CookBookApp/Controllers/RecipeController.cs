@@ -2,6 +2,7 @@
 using CookBookApp.Core.Contracts;
 using CookBookApp.DTOs.Ingredient;
 using CookBookApp.DTOs.Recipe;
+using CookBookApp.GCommon.Common;
 using CookBookApp.GCommon.Enums;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,9 +16,9 @@ public class RecipeController(
 ) : ApplicationController
 {
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int page = 1)
     {
-        RecipeIndexModel[] recipes = await recipeService.GetRecipeForIndexAsync(GetUserId()!);
+        PaginationResult<RecipeIndexModel> recipes = await recipeService.GetRecipeForIndexAsync(GetUserId()!, page);
 
         ViewData["CategoriesDropDown"] = await categoryService.GetDropDownAsync();
 
@@ -113,9 +114,10 @@ public class RecipeController(
     }
 
     [HttpGet]
-    public async Task<IActionResult> Search(string? nameFilter, int? categoryId)
+    public async Task<IActionResult> Search(string? nameFilter, int? categoryId, int page = 1)
     {
-        RecipeIndexModel[] filteredRecipes = await recipeService.SearchAsync(nameFilter, categoryId);
+        PaginationResult<RecipeIndexModel> filteredRecipes = 
+            await recipeService.SearchAsync(page, nameFilter, categoryId, GetUserId()!);
 
         ViewData["CategoriesDropDown"] = await categoryService.GetDropDownAsync();
 

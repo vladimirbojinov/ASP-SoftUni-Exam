@@ -3,10 +3,12 @@ using CookBookApp.Core.Contracts;
 using CookBookApp.Data.Repository.Contracts;
 using CookBookApp.DTOs.Ingredient;
 using CookBookApp.DTOs.Recipe;
+using CookBookApp.GCommon.Common;
 using CookBookApp.GCommon.Enums;
 using CookBookApp.Models;
 using Microsoft.EntityFrameworkCore;
 using static CookBookApp.GCommon.Constants.ApplicationConstants;
+using static CookBookApp.GCommon.Constants.ApplicationConstants.PageSize;
 
 namespace CookBookApp.Core.Services;
 
@@ -74,25 +76,32 @@ public class RecipeService(
         return new ModelResponse() { Status = ResponseStatus.Success };
     }
 
-    public async Task<RecipeIndexModel[]> SearchAsync(string? nameFilter, int? categoryId)
+    public async Task<PaginationResult<RecipeIndexModel>> SearchAsync(
+        int pageNumber, string? nameFilter, int? categoryId, string userId)
     {
-        IQueryable<Recipe> recipesQuery = recipeRepository.GetAllAsNoTracking();
+        if (pageNumber < 1) pageNumber = 1;
 
-        if (string.IsNullOrEmpty(nameFilter) == false)
+        IQueryable<Recipe> recipesQuery = recipeRepository
+            .GetAllAsNoTracking().Where(r => r.CreatedByUserId == userId);
+
+        if (!string.IsNullOrWhiteSpace(nameFilter))
         {
-            recipesQuery = recipesQuery
-                .Where(r => r.Name.Contains(nameFilter));
+            recipesQuery = recipesQuery.Where(r => r.Name.Contains(nameFilter.Trim()));
         }
 
         if (categoryId != 0)
         {
-            recipesQuery = recipesQuery
-                .Where(r => r.CategoryId == categoryId);
+            recipesQuery = recipesQuery.Where(r => r.CategoryId == categoryId!.Value);
         }
 
-        var filteredRecipes = await recipesQuery
+        int totalCount = await recipesQuery.CountAsync();
+
+        RecipeIndexModel[] items = await recipesQuery
             .OrderBy(r => r.Name)
-            .Select(r => new RecipeIndexModel()
+            .ThenBy(r => r.Id)
+            .Skip((pageNumber - 1) * RecipePageSize)
+            .Take(RecipePageSize)
+            .Select(r => new RecipeIndexModel
             {
                 Id = r.Id,
                 Name = r.Name,
@@ -100,12 +109,12 @@ public class RecipeService(
                 PrepTime = r.PrepTime,
                 CookTime = r.CookTime,
                 Servings = r.Servings,
-                IngredientCount = r.RecipesIngredients.Count(),
+                IngredientCount = r.RecipesIngredients.Count,
                 CategoryName = r.Category.Name
             })
             .ToArrayAsync();
 
-        return filteredRecipes;
+        return new PaginationResult<RecipeIndexModel>(items, totalCount, pageNumber, RecipePageSize);
     }
 
     public async Task DeleteRecipeAsync(int recipeId)
@@ -147,24 +156,35 @@ public class RecipeService(
         return new ModelResponse<RecipeDetailsModel?>() { Value = model, Status = ResponseStatus.Success };
     }
 
-    public async Task<RecipeIndexModel[]> GetRecipeForIndexAsync(string userId)
+    public async Task<PaginationResult<RecipeIndexModel>> GetRecipeForIndexAsync(string userId, int pageNumber)
     {
-        return await recipeRepository
-            .GetAllAsNoTracking()
-            .OrderBy(r => r.Name)
-            .Where(r => r.CreatedByUserId == userId)
-            .Select(r => new RecipeIndexModel()
-            {
-                Id = r.Id,
-                Name = r.Name,
-                ImageUrl = r.ImageUrl ?? DefaultImageUrl,
-                PrepTime = r.PrepTime,
-                CookTime = r.CookTime,
-                Servings = r.Servings,
-                IngredientCount = r.RecipesIngredients.Count,
-                CategoryName = r.Category.Name
-            })
-            .ToArrayAsync();
+        pageNumber = Math.Max(pageNumber, 1);
+
+        IQueryable<Recipe> recipes = recipeRepository
+            .GetAllAsNoTracking().Where(r => r.CreatedByUserId == userId);
+
+        return new PaginationResult<RecipeIndexModel>(
+            await recipes
+                .OrderBy(r => r.Name)
+                .ThenBy(r => r.Id)
+                .Select(r => new RecipeIndexModel()
+                {
+                    Id = r.Id,
+                    Name = r.Name,
+                    ImageUrl = r.ImageUrl ?? DefaultImageUrl,
+                    PrepTime = r.PrepTime,
+                    CookTime = r.CookTime,
+                    Servings = r.Servings,
+                    IngredientCount = r.RecipesIngredients.Count,
+                    CategoryName = r.Category.Name
+                })
+                .Skip((pageNumber - 1) * RecipePageSize)
+                .Take(RecipePageSize)
+                .ToArrayAsync(),
+            await recipes.CountAsync(),
+            pageNumber,
+            RecipePageSize
+        );
     }
 
     public async Task<RecipeCreateModel> GetRecipeForCreateAsync()

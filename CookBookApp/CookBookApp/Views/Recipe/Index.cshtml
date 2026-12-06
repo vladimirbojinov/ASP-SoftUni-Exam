@@ -1,4 +1,4 @@
-﻿@model RecipeIndexModel[]
+﻿@model PaginationResult<RecipeIndexModel>
 
 @{
 	ViewData["Title"] = "Recipes";
@@ -35,7 +35,7 @@
 	</a>
 </div>
 
-@if (!Model.Any())
+@if (Model.Values.Any() == false)
 {
 	<div class="alert alert-info text-center" role="alert">
 		No recipes found. Try changing your search or filters, or
@@ -44,12 +44,8 @@
 }
 else
 {
-	<p class="text-muted">
-		Showing @Model.Length recipe(s)
-	</p>
-
 	<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-		@foreach (var recipe in Model)
+		@foreach (var recipe in Model.Values)
 		{
 			<div class="col">
 				<div class="card h-100 shadow-sm">
@@ -96,5 +92,9 @@ else
 				</div>
 			</div>
 		}
+	</div>
+
+	<div class="d-flex justify-content-center mt-4">
+		<partial name="_Pagination" model="Model" />
 	</div>
 }

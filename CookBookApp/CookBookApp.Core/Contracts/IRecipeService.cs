@@ -1,11 +1,12 @@
 ﻿using CookBookApp.Core.Common;
 using CookBookApp.DTOs.Recipe;
+using CookBookApp.GCommon.Common;
 
 namespace CookBookApp.Core.Contracts;
 
 public interface IRecipeService
 {
-    Task<RecipeIndexModel[]> GetRecipeForIndexAsync(string userId);
+    Task<PaginationResult<RecipeIndexModel>> GetRecipeForIndexAsync(string userId, int pageNumber);
 
     Task<ModelResponse<RecipeDetailsModel?>> GetRecipeForDetailsAsync(int recipeId, string userId);
 
@@ -15,7 +16,7 @@ public interface IRecipeService
 
     Task<ModelResponse<RecipeDeleteModel?>> GetRecipeForDeleteAsync(int recipeId, string userId);
 
-    Task<RecipeIndexModel[]> SearchAsync(string? nameFilter, int? categoryId);
+    Task<PaginationResult<RecipeIndexModel>> SearchAsync(int pageNumber, string? nameFilter, int? categoryId, string userId);
 
     Task DeleteRecipeAsync(int recipeId);
 
