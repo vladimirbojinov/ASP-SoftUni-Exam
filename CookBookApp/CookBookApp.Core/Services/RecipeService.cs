@@ -121,6 +121,8 @@ public class RecipeService(
     {
         Recipe? recipe = await recipeRepository.GetByIdAsync(recipeId);
 
+        if (recipe is null) return;
+
         recipeRepository.Remove(recipe);
         await recipeRepository.SaveChangesAsync();
     }
