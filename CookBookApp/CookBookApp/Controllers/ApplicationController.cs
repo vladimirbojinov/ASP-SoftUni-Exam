@@ -1,11 +1,13 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using CookBookApp.Core.Common;
+using CookBookApp.GCommon.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
 namespace CookBookApp.Web.Controllers;
 
 [Authorize]
-public class ApplicationController : Controller
+public abstract class ApplicationController : Controller
 {
     protected string? GetUserId()
         => User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -15,4 +17,15 @@ public class ApplicationController : Controller
 
     protected bool IsUserAuthenticated
         => User.Identity?.IsAuthenticated ?? false;
+
+    protected IActionResult HandleResponse<T>(ModelResponse<T?> response)
+    {
+        return response.Status switch
+        {
+            ResponseStatus.Success => View(response.Value),
+            ResponseStatus.NotFound => NotFound(),
+            ResponseStatus.Forbidden => Forbid(),
+            _ => StatusCode(500)
+        };
+    }
 }
