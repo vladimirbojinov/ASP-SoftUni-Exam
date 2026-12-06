@@ -1,25 +1,25 @@
-﻿using CookBookApp.Models;
+﻿using CookBookApp.Core.Common;
 using CookBookApp.DTOs.Recipe;
 
 namespace CookBookApp.Core.Contracts;
 
 public interface IRecipeService
 {
-    Task<RecipeIndexModel[]> GetRecipeForIndexAsync();
+    Task<RecipeIndexModel[]> GetRecipeForIndexAsync(string userId);
 
-    Task<RecipeDetailsModel?> GetRecipeForDetailsAsync(int id);
+    Task<ModelResponse<RecipeDetailsModel?>> GetRecipeForDetailsAsync(int recipeId, string userId);
 
-    Task<RecipeInputModel> GetRecipeForCreateAsync();
+    Task<RecipeCreateModel> GetRecipeForCreateAsync();
 
-    Task<RecipeInputModel?> GetRecipeForEditAsync(int id);
+    Task<ModelResponse<RecipeEditModel?>> GetRecipeForEditAsync(int recipeId, string userId);
 
-    Task<RecipeDeleteModel?> GetRecipeForDeleteAsync(int id);
+    Task<ModelResponse<RecipeDeleteModel?>> GetRecipeForDeleteAsync(int recipeId, string userId);
 
     Task<RecipeIndexModel[]> SearchAsync(string? nameFilter, int? categoryId);
 
-    Task<bool> DeleteRecipeAsync(int id);
+    Task DeleteRecipeAsync(int recipeId);
 
-    Task CreateRecipeAsync(RecipeInputModel model);
+    Task<ModelResponse> CreateRecipeAsync(RecipeCreateModel model, string userId);
 
-    Task EditRecipeAsync(RecipeInputModel model);
+    Task<ModelResponse> EditRecipeAsync(RecipeEditModel model);
 }

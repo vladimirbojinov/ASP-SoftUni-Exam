@@ -1,4 +1,5 @@
-﻿using CookBookApp.Core.Contracts;
+﻿using CookBookApp.Core.Common;
+using CookBookApp.Core.Contracts;
 using CookBookApp.Data.Repository.Contracts;
 using CookBookApp.DTOs.Ingredient;
 using CookBookApp.DTOs.Recipe;
@@ -9,17 +10,19 @@ using static CookBookApp.GCommon.Constants.ApplicationConstants;
 
 namespace CookBookApp.Core.Services;
 
-
 public class RecipeService(
     IRecipeRepository recipeRepository,
     ICategoryRepository categoryRepository,
     IIngredientRepository ingredientRepository
 ) : IRecipeService
 {
-    public async Task CreateRecipeAsync(RecipeInputModel model)
+    public async Task<ModelResponse> CreateRecipeAsync(RecipeCreateModel model, string userId)
     {
         if (await categoryRepository.ExistsByIdAsync(model.CategoryId) == false)
-            throw new InvalidOperationException("Category wasn't selected!");
+            return new ModelResponse() {
+                Status = ResponseStatus.InvalidOperation,
+                Message = "Category wasn't selected!"
+            };
 
         Recipe recipe = new()
         {
@@ -29,20 +32,28 @@ public class RecipeService(
             CookTime = model.CookTime,
             Servings = model.Servings,
             ImageUrl = model.ImageUrl?.Trim(),
-            CategoryId = model.CategoryId
+            CategoryId = model.CategoryId,
+            CreatedByUserId = userId
         };
 
         await recipeRepository.AddAsync(recipe);
         await recipeRepository.SaveChangesAsync();
+
+        return new ModelResponse() { Status = ResponseStatus.Success };
     }
 
-    public async Task EditRecipeAsync(RecipeInputModel model)
+    public async Task<ModelResponse> EditRecipeAsync(RecipeEditModel model)
     {
-        Recipe recipe = await recipeRepository.GetByIdAsync(model.Id)
-            ?? throw new ArgumentException("Recipe not found!");
+        Recipe? recipe = await recipeRepository.GetByIdAsync(model.Id);
+
+        if (recipe is null)
+            return new ModelResponse() { Status = ResponseStatus.NotFound };
 
         if (await categoryRepository.ExistsByIdAsync(model.CategoryId) == false)
-            throw new InvalidOperationException("Category wasn't selected!");
+            return new ModelResponse() {
+                Status = ResponseStatus.InvalidOperation,
+                Message = "Category wasn't selected!"
+            };
 
         if (model.ImageUrl is null) recipe.ImageUrl = null;
         else recipe.ImageUrl = model.ImageUrl?.Trim();
@@ -59,6 +70,8 @@ public class RecipeService(
         recipe.CategoryId = model.CategoryId;
 
         await recipeRepository.SaveChangesAsync();
+
+        return new ModelResponse() { Status = ResponseStatus.Success };
     }
 
     public async Task<RecipeIndexModel[]> SearchAsync(string? nameFilter, int? categoryId)
@@ -95,24 +108,22 @@ public class RecipeService(
         return filteredRecipes;
     }
 
-    public async Task<bool> DeleteRecipeAsync(int id)
+    public async Task DeleteRecipeAsync(int recipeId)
     {
-        Recipe? recipe = await recipeRepository.GetByIdAsync(id);
-
-        if (recipe is null) return false;
+        Recipe? recipe = await recipeRepository.GetByIdAsync(recipeId);
 
         recipeRepository.Remove(recipe);
         await recipeRepository.SaveChangesAsync();
-        return true;
     }
 
-    public async Task<RecipeDetailsModel?> GetRecipeForDetailsAsync(int id)
+    public async Task<ModelResponse<RecipeDetailsModel?>> GetRecipeForDetailsAsync(int recipeId, string userId)
     {
-        Recipe? recipe = await recipeRepository.GetFullRecipeAsync(id);
+        Recipe? recipe = await recipeRepository.GetFullRecipeAsync(recipeId);
 
-        if (recipe is null) return null;
+        if (recipe is null) return new ModelResponse<RecipeDetailsModel?>() { Status = ResponseStatus.NotFound };
+        if (recipe.CreatedByUserId != userId) return new ModelResponse<RecipeDetailsModel?>() { Status = ResponseStatus.Forbidden };
 
-        return new RecipeDetailsModel()
+        RecipeDetailsModel model = new()
         {
             Id = recipe.Id,
             Name = recipe.Name,
@@ -132,13 +143,16 @@ public class RecipeService(
                     Note = ri.Note
                 }).ToArray()
         };
+
+        return new ModelResponse<RecipeDetailsModel?>() { Value = model, Status = ResponseStatus.Success };
     }
 
-    public async Task<RecipeIndexModel[]> GetRecipeForIndexAsync()
+    public async Task<RecipeIndexModel[]> GetRecipeForIndexAsync(string userId)
     {
         return await recipeRepository
             .GetAllAsNoTracking()
             .OrderBy(r => r.Name)
+            .Where(r => r.CreatedByUserId == userId)
             .Select(r => new RecipeIndexModel()
             {
                 Id = r.Id,
@@ -153,9 +167,9 @@ public class RecipeService(
             .ToArrayAsync();
     }
 
-    public async Task<RecipeInputModel> GetRecipeForCreateAsync()
+    public async Task<RecipeCreateModel> GetRecipeForCreateAsync()
     {
-        return new RecipeInputModel()
+        return new RecipeCreateModel()
         {
             PrepTime = 1,
             CookTime = 1,
@@ -164,13 +178,14 @@ public class RecipeService(
         };
     }
 
-    public async Task<RecipeInputModel?> GetRecipeForEditAsync(int id)
+    public async Task<ModelResponse<RecipeEditModel?>> GetRecipeForEditAsync(int recipeId, string userId)
     {
-        Recipe? recipe = await recipeRepository.GetFullRecipeAsync(id);
+        Recipe? recipe = await recipeRepository.GetFullRecipeAsync(recipeId);
 
-        if (recipe is null) return null;
+        if (recipe is null) return new ModelResponse<RecipeEditModel?>() { Status = ResponseStatus.NotFound };
+        if (recipe.CreatedByUserId != userId) return new ModelResponse<RecipeEditModel?>() { Status = ResponseStatus.Forbidden };
 
-        RecipeInputModel model = new()
+        RecipeEditModel model = new()
         {
             Id = recipe.Id,
             Name = recipe.Name,
@@ -195,22 +210,23 @@ public class RecipeService(
             CategoryDropDown = await categoryRepository.GetDropDownAsync()
         };
 
-        return model;
+        return new ModelResponse<RecipeEditModel?>() { Status = ResponseStatus.Success, Value = model };
     }
 
-    public async Task<RecipeDeleteModel?> GetRecipeForDeleteAsync(int id)
+    public async Task<ModelResponse<RecipeDeleteModel?>> GetRecipeForDeleteAsync(int recipeId, string userId)
     {
-        Recipe? recipe = await recipeRepository.GetByIdAsync(id);
+        Recipe? recipe = await recipeRepository.GetByIdAsync(recipeId);
 
-        if (recipe is null) return null;
+        if (recipe is null) return new ModelResponse<RecipeDeleteModel?>() { Status = ResponseStatus.NotFound };
+        if (recipe.CreatedByUserId != userId) return new ModelResponse<RecipeDeleteModel?>() { Status = ResponseStatus.Forbidden };
 
         RecipeDeleteModel model = new()
         {
-            Id = id,
+            Id = recipeId,
             Name = recipe.Name,
         };
 
-        return model;
+        return new ModelResponse<RecipeDeleteModel?>() { Status = ResponseStatus.Success, Value = model };
     }
 
     private string? DisplayAbbreviatedUnit(MeasurementUnit measurementUnit)
