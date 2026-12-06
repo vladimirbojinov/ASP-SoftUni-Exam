@@ -1,4 +1,4 @@
-﻿@model RecipeInputModel
+﻿@model RecipeCreateModel
 
 @{
 	ViewData["Title"] = $"Creating";
@@ -7,11 +7,8 @@
 <h1 class="mb-4">New Recipe</h1>
 <p class="text-muted">To add ingredients, you must first create the recipe. Once the recipe has been created, you can edit it to add the ingredients.</p>
 
-<form asp-action="Create" asp-route-id="@Model.Id" method="post">
+<form asp-action="Create" method="post">
 	<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-
-	<input type="hidden" asp-for="Id" />
-
 	<div class="row g-3">
 		<div class="col-md-8">
 			<label asp-for="Name" class="form-label"></label>

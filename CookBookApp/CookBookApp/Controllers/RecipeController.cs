@@ -1,6 +1,8 @@
-﻿using CookBookApp.Core.Contracts;
+﻿using CookBookApp.Core.Common;
+using CookBookApp.Core.Contracts;
 using CookBookApp.DTOs.Ingredient;
 using CookBookApp.DTOs.Recipe;
+using CookBookApp.GCommon.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CookBookApp.Web.Controllers;
@@ -31,7 +33,7 @@ public class RecipeController(
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(RecipeInputModel model)
+    public async Task<IActionResult> Create(RecipeCreateModel model)
     {
         if (ModelState.IsValid == false)
         {
