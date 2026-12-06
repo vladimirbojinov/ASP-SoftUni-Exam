@@ -1,6 +1,8 @@
-﻿using CookBookApp.Core.Contracts;
+﻿using CookBookApp.Core.Common;
+using CookBookApp.Core.Contracts;
 using CookBookApp.Data.Repository.Contracts;
 using CookBookApp.DTOs.Ingredient;
+using CookBookApp.GCommon.Enums;
 using CookBookApp.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,19 +14,26 @@ public class RecipeIngredientService(
         IRecipeRepository recipeRepository
     ) : IRecipeIngredientService
 {
-    public async Task AddRecipeIngredientRowAsync(int recipeId, IngredientAddRow newIngredient)
+    public async Task<ModelResponse> AddRecipeIngredientAsync(int recipeId, IngredientAddRow newIngredient)
     {
-        Recipe recipe = await recipeRepository.GetByIdAsync(recipeId)
-            ?? throw new ArgumentException("Recipe not found!");
+        Recipe? recipe = await recipeRepository.GetByIdAsync(recipeId);
 
-        Ingredient ingredient = await ingredientRepository.FindByIdAsync(newIngredient.Id)
-            ?? throw new ArgumentException("Ingredient not found!");
+        if (recipe is null) 
+            return new ModelResponse() { Status = ResponseStatus.NotFound };
+
+        Ingredient? ingredient = await ingredientRepository.FindByIdAsync(newIngredient.Id);
+
+        if (ingredient is null)
+            return new ModelResponse() { Status = ResponseStatus.NotFound };
 
         bool isIngredientDuplicate = await recipeIngredientRepository.GetAll()
             .AnyAsync(ri => ri.RecipeId == recipeId && ri.IngredientId == newIngredient.Id);
 
         if (isIngredientDuplicate)
-            throw new InvalidOperationException("Ingredient is already added to the recipe!");
+            return new ModelResponse() { 
+                Status = ResponseStatus.InvalidOperation,
+                Message = "Ingredient is already added to the recipe!"
+            };
 
         await recipeIngredientRepository.AddAsync(new RecipeIngredient
         {
@@ -36,6 +45,7 @@ public class RecipeIngredientService(
         });
 
         await recipeIngredientRepository.SaveChangesAsync();
+        return new ModelResponse() { Status = ResponseStatus.Success };
     }
 
     public async Task<IngredientInputViewModel[]> GetRecipeIngredientAsync(int recipeId)
@@ -57,20 +67,29 @@ public class RecipeIngredientService(
         return recipeIngredients;
     }
 
-    public async Task RemoveRecipeIngredientRowAsync(int recipeId, int ingredientId)
+    public async Task<ModelResponse> RemoveRecipeIngredientAsync(int recipeId, int ingredientId)
     {
-        Recipe recipe = await recipeRepository.GetByIdAsync(recipeId)
-            ?? throw new ArgumentException("Recipe not found!");
+        Recipe? recipe = await recipeRepository.GetByIdAsync(recipeId);
 
-        Ingredient ingredient = await ingredientRepository.FindByIdAsync(ingredientId)
-            ?? throw new ArgumentException("Ingredient not found!");
+        if (recipe is null)
+            return new ModelResponse() { Status = ResponseStatus.NotFound };
+
+        Ingredient? ingredient = await ingredientRepository.FindByIdAsync(ingredientId);
+
+        if (ingredient is null)
+            return new ModelResponse() { Status = ResponseStatus.NotFound };
 
         RecipeIngredient? recipeIngredientToRemove = await recipeIngredientRepository
             .GetAllAsNoTracking()
             .Where(ri => ri.Recipe.Id == recipe.Id && ri.Ingredient.Id == ingredient.Id)
-            .FirstOrDefaultAsync() ?? throw new ArgumentException("Ingredient not found in the recipe!");
+            .FirstOrDefaultAsync();
+
+        if (recipeIngredientToRemove is null)
+            return new ModelResponse() { Status = ResponseStatus.NotFound };
 
         recipeIngredientRepository.Remove(recipeIngredientToRemove);
         await recipeIngredientRepository.SaveChangesAsync();
+
+        return new ModelResponse() { Status = ResponseStatus.Success };
     }
 }
