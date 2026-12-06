@@ -6,7 +6,7 @@ using static CookBookApp.GCommon.Constants.ModelValidationConstants.Recipe;
 
 namespace CookBookApp.DTOs.Recipe;
 
-public class RecipeInputModel
+public class RecipeEditModel
 {
     [Required]
     public int Id { get; set; }
