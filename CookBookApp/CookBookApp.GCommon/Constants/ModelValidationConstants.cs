@@ -27,7 +27,7 @@ public static class ModelValidationConstants
         public const int PrepTimeMinRange = 1;
         public const int PrepTimeMaxRange = 1440;
 
-        public const int CookTimeMinRange = 1;
+        public const int CookTimeMinRange = 0;
         public const int CookTimeMaxRange = 1440;
 
         public const int ServingsMinRange = 1;
