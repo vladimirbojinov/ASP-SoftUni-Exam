@@ -1,8 +1,12 @@
 ﻿using CookBookApp.Core.Contracts;
+using CookBookApp.Data.Repository;
 using CookBookApp.Data.Repository.Contracts;
 using CookBookApp.DTOs.Category;
+using CookBookApp.DTOs.Ingredient;
+using CookBookApp.GCommon.Common;
 using CookBookApp.Models;
 using Microsoft.EntityFrameworkCore;
+using static CookBookApp.GCommon.Constants.ApplicationConstants.PageSize;
 
 namespace CookBookApp.Core.Services;
 
@@ -71,18 +75,27 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
         };
     }
 
-    public async Task<CategoryIndexModel[]> GetCategoryForIndexAsync()
+    public async Task<PaginationResult<CategoryIndexModel>> GetCategoryForIndexAsync(int pageNumber)
     {
-        return await categoryRepository
-            .GetAllAsNoTracking()
-            .OrderBy(c => c.Name)
-            .Select(c => new CategoryIndexModel()
-            {
-                Id = c.Id,
-                Name = c.Name,
-                RecipesCount = c.Recipes.Count
-            })
-            .ToArrayAsync();
+        pageNumber = Math.Max(pageNumber, 1);
+
+        IQueryable<Category> categories = categoryRepository.GetAllAsNoTracking();
+
+        return new PaginationResult<CategoryIndexModel>(
+            await categories
+                .Select(c => new CategoryIndexModel()
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    RecipesCount = c.Recipes.Count
+                })
+                .Skip((pageNumber - 1) * CategoryPageSize)
+                .Take(CategoryPageSize)
+                .ToArrayAsync(),
+            await categories.CountAsync(),
+            pageNumber,
+            CategoryPageSize
+        );
     }
 
     public async Task<CategoryDropDown[]> GetDropDownAsync()

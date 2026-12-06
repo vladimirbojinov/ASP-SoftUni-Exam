@@ -1,11 +1,12 @@
 ﻿using CookBookApp.DTOs.Category;
+using CookBookApp.GCommon.Common;
 using CookBookApp.Models;
 
 namespace CookBookApp.Core.Contracts;
 
 public interface ICategoryService
 {
-    Task<CategoryIndexModel[]> GetCategoryForIndexAsync();
+    Task<PaginationResult<CategoryIndexModel>> GetCategoryForIndexAsync(int pageNumber);
 
     Task<CategoryCreateModel> GetCategoryForCreateAsync();
 

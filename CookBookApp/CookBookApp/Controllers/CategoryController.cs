@@ -1,5 +1,8 @@
 ﻿using CookBookApp.Core.Contracts;
+using CookBookApp.Core.Services;
 using CookBookApp.DTOs.Category;
+using CookBookApp.DTOs.Ingredient;
+using CookBookApp.GCommon.Common;
 using CookBookApp.GCommon.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,11 +13,11 @@ namespace CookBookApp.Web.Controllers;
 public class CategoryController(ICategoryService categoryService) : ApplicationController
 {
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int page = 1)
     {
-        CategoryIndexModel[] model = await categoryService.GetCategoryForIndexAsync();
+        PaginationResult<CategoryIndexModel> paginationResult = await categoryService.GetCategoryForIndexAsync(page);
 
-        return View(model);
+        return View(paginationResult);
     }
 
     [HttpGet]
