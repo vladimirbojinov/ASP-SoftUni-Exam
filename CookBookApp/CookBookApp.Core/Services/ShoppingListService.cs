@@ -83,11 +83,12 @@ public class ShoppingListService(
             }
             else
             {
-                 existingShoppingRow.Quantity += model.Quantity;
+                existingShoppingRow.Quantity += model.Quantity;
             }
 
-            await shoppingListRepository.SaveChangesAsync();
         }
+
+        await shoppingListRepository.SaveChangesAsync();
     }
 
     public async Task<ModelResponse> RemoveAsync(string userId, int shoppingRowId)
