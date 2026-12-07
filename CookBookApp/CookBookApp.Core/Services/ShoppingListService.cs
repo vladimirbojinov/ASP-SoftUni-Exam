@@ -16,6 +16,8 @@ public class ShoppingListService(
 {
     public async Task<PaginationResult<ShoppingListIndexModel>> GetShoppingListIndexAsync(string userId, int pageNumber)
     {
+        pageNumber = Math.Max(pageNumber, 1);
+
         IQueryable<ShoppingList> shoppingList = 
             shoppingListRepository.GetAllAsNoTracking().Where(sl => sl.UserId == userId);
 
