@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using static CookBookApp.GCommon.Constants.ModelValidationConstants.Recipe;
@@ -18,13 +18,10 @@ public class Recipe
     [StringLength(InstructionMaxLength)]
     public string Instructions { get; set; } = null!;
 
-    [Required]
     public int PrepTime { get; set; }
 
-    [Required]
     public int CookTime { get; set; }
 
-    [Required]
     public int Servings { get; set; }
 
     [StringLength(ImageUrlMaxLength)]
