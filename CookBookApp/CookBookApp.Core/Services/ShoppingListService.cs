@@ -113,4 +113,29 @@ public class ShoppingListService(
             Message = "Shopping row removed successfully."
         };
     }
+
+    public async Task<ModelResponse> ToggleCheckedAsync(string userId, int shoppingRowId)
+    {
+        ShoppingList? shoppingRow = await shoppingListRepository
+            .GetAll()
+            .FirstOrDefaultAsync(sl => sl.Id == shoppingRowId && sl.UserId == userId);
+
+        if (shoppingRow is null)
+        {
+            return new ModelResponse
+            {
+                Status = ResponseStatus.NotFound,
+                Message = "Shopping row not found."
+            };
+        }
+
+        shoppingRow.IsChecked = !shoppingRow.IsChecked;
+        await shoppingListRepository.SaveChangesAsync();
+
+        return new ModelResponse 
+        { 
+            Status = ResponseStatus.Success, 
+            Message = "Shopping row checked status toggled successfully."
+        };
+    }
 }

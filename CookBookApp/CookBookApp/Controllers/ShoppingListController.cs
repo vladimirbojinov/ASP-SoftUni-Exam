@@ -39,4 +39,17 @@ public class ShoppingListController(IShoppingListService shoppingListService) : 
 
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpPost]
+    public async Task<IActionResult> ToggleChecked(int id)
+    {
+        ModelResponse result = await shoppingListService.ToggleCheckedAsync(GetUserId()!, id);
+
+        if (result.Status != ResponseStatus.Success)
+        {
+            TempData["Error"] = result.Message;
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
 }
