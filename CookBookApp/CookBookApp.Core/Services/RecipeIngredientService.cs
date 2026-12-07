@@ -4,7 +4,6 @@ using CookBookApp.Data.Repository.Contracts;
 using CookBookApp.DTOs.Ingredient;
 using CookBookApp.GCommon.Enums;
 using CookBookApp.Models;
-using Microsoft.EntityFrameworkCore;
 
 namespace CookBookApp.Core.Services;
 
@@ -26,8 +25,8 @@ public class RecipeIngredientService(
         if (ingredient is null)
             return new ModelResponse() { Status = ResponseStatus.NotFound };
 
-        bool isIngredientDuplicate = await recipeIngredientRepository.GetAll()
-            .AnyAsync(ri => ri.RecipeId == recipeId && ri.IngredientId == newIngredient.Id);
+        bool isIngredientDuplicate = recipeIngredientRepository.GetAll()
+            .Any(ri => ri.RecipeId == recipeId && ri.IngredientId == newIngredient.Id);
 
         if (isIngredientDuplicate)
         {
@@ -52,7 +51,7 @@ public class RecipeIngredientService(
 
     public async Task<IngredientInputModel[]> GetRecipeIngredientAsync(int recipeId)
     {
-        IngredientInputModel[] recipeIngredients = await recipeIngredientRepository
+        IngredientInputModel[] recipeIngredients = recipeIngredientRepository
             .GetAllAsNoTracking()
             .Where(ri => ri.RecipeId == recipeId)
             .OrderBy(ri => ri.Ingredient.Name)
@@ -64,7 +63,7 @@ public class RecipeIngredientService(
                 MeasurementUnit = ri.MeasurementUnit,
                 Note = ri.Note
             })
-            .ToArrayAsync();
+            .ToArray();
 
         return recipeIngredients;
     }
@@ -81,10 +80,10 @@ public class RecipeIngredientService(
         if (ingredient is null)
             return new ModelResponse() { Status = ResponseStatus.NotFound };
 
-        RecipeIngredient? recipeIngredientToRemove = await recipeIngredientRepository
+        RecipeIngredient? recipeIngredientToRemove = recipeIngredientRepository
             .GetAllAsNoTracking()
             .Where(ri => ri.Recipe.Id == recipe.Id && ri.Ingredient.Id == ingredient.Id)
-            .FirstOrDefaultAsync();
+            .FirstOrDefault();
 
         if (recipeIngredientToRemove is null)
             return new ModelResponse() { Status = ResponseStatus.NotFound };

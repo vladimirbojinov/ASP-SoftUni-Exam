@@ -1,11 +1,10 @@
-﻿using CookBookApp.Core.Common;
+using CookBookApp.Core.Common;
 using CookBookApp.Core.Contracts;
 using CookBookApp.DTOs.User;
 using CookBookApp.GCommon.Common;
 using CookBookApp.GCommon.Enums;
 using CookBookApp.Models;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using static CookBookApp.GCommon.Constants.ApplicationConstants.PageSize;
 using static CookBookApp.GCommon.Constants.Roles;
 
@@ -15,7 +14,7 @@ public class UserService(UserManager<ApplicationUser> userManager) : IUserServic
 {
     public async Task<PaginationResult<UserIndexModel>> GetUserForIndexAsync(int pageNumber)
     {
-        ApplicationUser[] users = await userManager.Users.ToArrayAsync();
+        ApplicationUser[] users = userManager.Users.ToArray();
 
         return new PaginationResult<UserIndexModel>(
             users

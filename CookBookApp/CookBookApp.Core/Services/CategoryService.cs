@@ -3,7 +3,6 @@ using CookBookApp.Data.Repository.Contracts;
 using CookBookApp.DTOs.Category;
 using CookBookApp.GCommon.Common;
 using CookBookApp.Models;
-using Microsoft.EntityFrameworkCore;
 using static CookBookApp.GCommon.Constants.ApplicationConstants.PageSize;
 
 namespace CookBookApp.Core.Services;
@@ -80,7 +79,7 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
         IQueryable<Category> categories = categoryRepository.GetAllAsNoTracking();
 
         return new PaginationResult<CategoryIndexModel>(
-            await categories
+            categories
                 .Select(c => new CategoryIndexModel()
                 {
                     Id = c.Id,
@@ -89,8 +88,8 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
                 })
                 .Skip((pageNumber - 1) * CategoryPageSize)
                 .Take(CategoryPageSize)
-                .ToArrayAsync(),
-            await categories.CountAsync(),
+                .ToArray(),
+            categories.Count(),
             pageNumber,
             CategoryPageSize
         );

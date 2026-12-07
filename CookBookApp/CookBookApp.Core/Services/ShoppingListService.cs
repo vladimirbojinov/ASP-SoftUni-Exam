@@ -1,11 +1,10 @@
-﻿using CookBookApp.Core.Common;
+using CookBookApp.Core.Common;
 using CookBookApp.Core.Contracts;
 using CookBookApp.Data.Repository.Contracts;
 using CookBookApp.DTOs.ShoppingList;
 using CookBookApp.GCommon.Common;
 using CookBookApp.GCommon.Enums;
 using CookBookApp.Models;
-using Microsoft.EntityFrameworkCore;
 using static CookBookApp.GCommon.Constants.ApplicationConstants.PageSize;
 
 namespace CookBookApp.Core.Services;
@@ -44,7 +43,7 @@ public class ShoppingListService(
     public async Task AddFromRecipeAsync(string userId, int recipeId)
     {
         ShoppingListCreateModel[] newShoppingList =
-            await recipeIngredientRepository
+            recipeIngredientRepository
             .GetAllAsNoTracking()
             .Where(ri => ri.RecipeId == recipeId)
             .Select(ri => new ShoppingListCreateModel
@@ -54,12 +53,12 @@ public class ShoppingListService(
                 Quantity = ri.Quantity,
                 MeasurementUnit = ri.MeasurementUnit
             })
-            .ToArrayAsync();
+            .ToArray();
 
-        ShoppingList[] currentShoppingList = await shoppingListRepository
+        ShoppingList[] currentShoppingList = shoppingListRepository
             .GetAll()
             .Where(sl => sl.UserId == userId)
-            .ToArrayAsync();
+            .ToArray();
 
         foreach (ShoppingListCreateModel model in newShoppingList)
         {
@@ -91,9 +90,9 @@ public class ShoppingListService(
 
     public async Task<ModelResponse> RemoveAsync(string userId, int shoppingRowId)
     {
-        ShoppingList? shoppingRow = await shoppingListRepository
+        ShoppingList? shoppingRow = shoppingListRepository
             .GetAllAsNoTracking()
-            .FirstOrDefaultAsync(sl => sl.Id == shoppingRowId && sl.UserId == userId);
+            .FirstOrDefault(sl => sl.Id == shoppingRowId && sl.UserId == userId);
 
         if (shoppingRow is null)
         {
@@ -116,9 +115,9 @@ public class ShoppingListService(
 
     public async Task<ModelResponse> ToggleCheckedAsync(string userId, int shoppingRowId)
     {
-        ShoppingList? shoppingRow = await shoppingListRepository
+        ShoppingList? shoppingRow = shoppingListRepository
             .GetAll()
-            .FirstOrDefaultAsync(sl => sl.Id == shoppingRowId && sl.UserId == userId);
+            .FirstOrDefault(sl => sl.Id == shoppingRowId && sl.UserId == userId);
 
         if (shoppingRow is null)
         {

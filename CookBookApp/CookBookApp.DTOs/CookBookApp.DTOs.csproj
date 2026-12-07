@@ -7,11 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Core" Version="2.3.14" />
-    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="2.3.14" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\CookBookApp.GCommon\CookBookApp.GCommon.csproj" />
   </ItemGroup>
 

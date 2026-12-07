@@ -1,6 +1,5 @@
-﻿using CookBookApp.DTOs.Category;
+using CookBookApp.DTOs.Category;
 using CookBookApp.DTOs.Ingredient;
-using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 using static CookBookApp.GCommon.Constants.ModelValidationConstants.Recipe;
 
@@ -32,7 +31,6 @@ public class RecipeEditModel
     [StringLength(ImageUrlMaxLength)]
     public string? ImageUrl { get; set; }
 
-    [ValidateNever]
     public IngredientAddRowModel NewIngredient { get; set; }
         = new IngredientAddRowModel();
 

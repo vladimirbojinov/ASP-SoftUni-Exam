@@ -7,7 +7,6 @@ using CookBookApp.DTOs.Recipe;
 using CookBookApp.GCommon.Common;
 using CookBookApp.GCommon.Enums;
 using CookBookApp.Models;
-using Microsoft.EntityFrameworkCore;
 using static CookBookApp.GCommon.Constants.ApplicationConstants;
 using static CookBookApp.GCommon.Constants.ApplicationConstants.PageSize;
 
@@ -99,9 +98,9 @@ public class RecipeService(
             recipesQuery = recipesQuery.Where(r => r.CategoryId == categoryId!.Value);
         }
 
-        int totalCount = await recipesQuery.CountAsync();
+        int totalCount = recipesQuery.Count();
 
-        RecipeIndexModel[] items = await recipesQuery
+        RecipeIndexModel[] items = recipesQuery
             .OrderBy(r => r.Name)
             .ThenBy(r => r.Id)
             .Skip((pageNumber - 1) * RecipePageSize)
@@ -117,7 +116,7 @@ public class RecipeService(
                 IngredientCount = r.RecipesIngredients.Count,
                 CategoryName = r.Category.Name
             })
-            .ToArrayAsync();
+            .ToArray();
 
         return new PaginationResult<RecipeIndexModel>(items, totalCount, pageNumber, RecipePageSize);
     }
@@ -171,7 +170,7 @@ public class RecipeService(
             .GetAllAsNoTracking().Where(r => r.CreatedByUserId == userId);
 
         return new PaginationResult<RecipeIndexModel>(
-            await recipes
+            recipes
                 .OrderBy(r => r.Name)
                 .ThenBy(r => r.Id)
                 .Select(r => new RecipeIndexModel()
@@ -187,8 +186,8 @@ public class RecipeService(
                 })
                 .Skip((pageNumber - 1) * RecipePageSize)
                 .Take(RecipePageSize)
-                .ToArrayAsync(),
-            await recipes.CountAsync(),
+                .ToArray(),
+            recipes.Count(),
             pageNumber,
             RecipePageSize
         );

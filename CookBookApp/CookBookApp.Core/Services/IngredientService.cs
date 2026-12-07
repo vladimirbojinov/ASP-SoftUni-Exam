@@ -1,9 +1,8 @@
-﻿using CookBookApp.Core.Contracts;
+using CookBookApp.Core.Contracts;
 using CookBookApp.Data.Repository.Contracts;
 using CookBookApp.DTOs.Ingredient;
 using CookBookApp.GCommon.Common;
 using CookBookApp.Models;
-using Microsoft.EntityFrameworkCore;
 using static CookBookApp.GCommon.Constants.ApplicationConstants.PageSize;
 
 namespace CookBookApp.Core.Services;
@@ -81,7 +80,7 @@ public class IngredientService(IIngredientRepository ingredientRepository) : IIn
         IQueryable<Ingredient> ingredients = ingredientRepository.GetAllAsNoTracking();
 
         return new PaginationResult<IngredientIndexModel>(
-            await ingredients
+            ingredients
                 .Select(i => new IngredientIndexModel()
                 {
                     Id = i.Id,
@@ -90,8 +89,8 @@ public class IngredientService(IIngredientRepository ingredientRepository) : IIn
                 })
                 .Skip((pageNumber - 1) * IngredientPageSize)
                 .Take(IngredientPageSize)
-                .ToArrayAsync(),
-            await ingredients.CountAsync(),
+                .ToArray(),
+            ingredients.Count(),
             pageNumber,
             IngredientPageSize
         );
