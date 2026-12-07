@@ -2,6 +2,8 @@
 
 public static class ModelValidationConstants
 {
+    public const string DefaultQuantityType = "DECIMAL(10, 3)";
+
     public static class Category
     {
         public const int NameMinLength = 1;
@@ -38,11 +40,16 @@ public static class ModelValidationConstants
 
     public static class RecipeIngredient
     {
-        public const string QuantityType = "DECIMAL(10, 3)";
+        public const string QuantityType = DefaultQuantityType;
         public const decimal QuantityMinRange = 0.001m;
         public const decimal QuantityMaxRange = 100000m;
 
         public const int NoteMinLength = 10;
         public const int NoteMaxLength = 200;
+    }
+
+    public static class ShoppingList
+    {
+        public const string QuantityType = DefaultQuantityType;
     }
 }

@@ -15,6 +15,8 @@ public class CookBookDbContext(DbContextOptions<CookBookDbContext> options) : Id
 
     public DbSet<RecipeIngredient> RecipesIngredients { get; set; }
 
+    public DbSet<ShoppingList> ShoppingLists { get; set; }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
