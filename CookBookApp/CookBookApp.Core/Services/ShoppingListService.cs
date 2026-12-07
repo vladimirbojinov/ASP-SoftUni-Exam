@@ -88,4 +88,29 @@ public class ShoppingListService(
             await shoppingListRepository.SaveChangesAsync();
         }
     }
+
+    public async Task<ModelResponse> RemoveAsync(string userId, int shoppingRowId)
+    {
+        ShoppingList? shoppingRow = await shoppingListRepository
+            .GetAllAsNoTracking()
+            .FirstOrDefaultAsync(sl => sl.Id == shoppingRowId && sl.UserId == userId);
+
+        if (shoppingRow is null)
+        {
+            return new ModelResponse
+            {
+                Status = ResponseStatus.NotFound,
+                Message = "Shopping row not found."
+            };
+        }
+
+        shoppingListRepository.Remove(shoppingRow);
+        await shoppingListRepository.SaveChangesAsync();
+
+        return new ModelResponse
+        {
+            Status = ResponseStatus.Success,
+            Message = "Shopping row removed successfully."
+        };
+    }
 }

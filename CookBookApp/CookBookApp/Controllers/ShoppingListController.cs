@@ -27,4 +27,16 @@ public class ShoppingListController(IShoppingListService shoppingListService) : 
 
         return RedirectToAction(nameof(Index));
     }
+
+    public async Task<IActionResult> Remove(int id)
+    {
+        ModelResponse result = await shoppingListService.RemoveAsync(GetUserId()!, id);
+
+        if (result.Status != ResponseStatus.Success)
+        {
+            TempData["Error"] = result.Message;
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
 }
