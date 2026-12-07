@@ -60,4 +60,11 @@ public class ShoppingListController(IShoppingListService shoppingListService) : 
 
         return RedirectToAction(nameof(Index));
     }
+
+    public async Task<IActionResult> ClearAll()
+    {
+        await shoppingListService.ClearAllAsync(GetUserId()!);
+        
+        return RedirectToAction(nameof(Index));
+    }
 }

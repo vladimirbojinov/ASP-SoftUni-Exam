@@ -148,4 +148,14 @@ public class ShoppingListService(
         shoppingListRepository.RemoveRange(checkedItems);
         await shoppingListRepository.SaveChangesAsync();
     }
+
+    public async Task ClearAllAsync(string userId)
+    {
+        IQueryable<ShoppingList> shoppingListRows = shoppingListRepository
+            .GetAllAsNoTracking()
+            .Where(sl => sl.UserId == userId);
+
+        shoppingListRepository.RemoveRange(shoppingListRows);
+        await shoppingListRepository.SaveChangesAsync();
+    }
 }
