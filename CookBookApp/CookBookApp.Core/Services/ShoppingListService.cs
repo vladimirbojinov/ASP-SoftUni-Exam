@@ -138,4 +138,14 @@ public class ShoppingListService(
             Message = "Shopping row checked status toggled successfully."
         };
     }
+
+    public async Task RemoveCheckedAsync(string userId)
+    {
+        IQueryable<ShoppingList> checkedItems = shoppingListRepository
+            .GetAllAsNoTracking()
+            .Where(sl => sl.UserId == userId && sl.IsChecked);
+
+        shoppingListRepository.RemoveRange(checkedItems);
+        await shoppingListRepository.SaveChangesAsync();
+    }
 }

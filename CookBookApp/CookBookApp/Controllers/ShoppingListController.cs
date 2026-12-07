@@ -52,4 +52,12 @@ public class ShoppingListController(IShoppingListService shoppingListService) : 
 
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpPost]
+    public async Task<IActionResult> RemoveChecked()
+    {
+        await shoppingListService.RemoveCheckedAsync(GetUserId()!);
+
+        return RedirectToAction(nameof(Index));
+    }
 }
