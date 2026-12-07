@@ -170,5 +170,11 @@ dotnet_diagnostic.CS1587.severity = none
 generated_code = true
 dotnet_analyzer_diagnostic.severity = none
 
+# Controller code style dosent end with Async
 [**/*Controller.cs]
 dotnet_naming_rule.async_methods_should_end_with_async.severity = none
+
+# EF Core cannot translate CultureInfo or StringComparison overloads to SQL
+[**/Repository/*.cs]
+dotnet_diagnostic.CA1304.severity = none
+dotnet_diagnostic.CA1311.severity = none
