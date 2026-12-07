@@ -93,9 +93,9 @@ public class RecipeService(
             recipesQuery = recipesQuery.Where(r => r.Name.Contains(nameFilter.Trim()));
         }
 
-        if (categoryId != 0)
+        if (categoryId is > 0)
         {
-            recipesQuery = recipesQuery.Where(r => r.CategoryId == categoryId!.Value);
+            recipesQuery = recipesQuery.Where(r => r.CategoryId == categoryId.Value);
         }
 
         int totalCount = recipesQuery.Count();
