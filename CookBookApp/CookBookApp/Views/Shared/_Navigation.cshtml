@@ -10,6 +10,9 @@
                 <li class="nav-item">
                     <a class="nav-link text-dark" asp-area="" asp-controller="Recipe" asp-action="Index">Recipes</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link text-dark" asp-area="" asp-controller="ShoppingList" asp-action="Index">ShoppingList</a>
+                </li>
                 @if (User.IsInRole(Roles.Administrator))
                 {
                     <li class="nav-item dropdown">
