@@ -19,6 +19,7 @@ public static class ServiceCollectionExtension
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IIngredientService, IngredientService>();
         services.AddScoped<IUserService, UserService>();
+        services.AddScoped<IShoppingListService, ShoppingListService>();
 
         return services;
     }
@@ -29,6 +30,7 @@ public static class ServiceCollectionExtension
         services.AddScoped<IRecipeIngredientRepository, RecipeIngredientRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IIngredientRepository, IngredientRepository>();
+        services.AddScoped<IShoppingListRepository, ShoppingListRepository>();
 
         return services;
     }

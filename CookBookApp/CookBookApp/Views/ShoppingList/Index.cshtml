@@ -1,0 +1,110 @@
+﻿@model PaginationResult<ShoppingListIndexModel>
+
+@{
+    ViewData["Title"] = "Shopping List";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">Shopping List</h1>
+    <span class="text-muted">
+        @(Model.Values.Count() - ViewBag.CheckedItems) to buy, @ViewBag.CheckedItems checked
+    </span>
+</div>
+
+@if (TempData["Error"] is string errorMessage)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @errorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!Model.Values.Any())
+{
+    <div class="card text-center">
+        <div class="card-body py-5">
+            <h2 class="h5">Your shopping list is empty</h2>
+            <p class="text-muted">Open a recipe and use "Add all to shopping list" to fill it.</p>
+            <a asp-controller="Recipe" asp-action="Index" class="btn btn-primary">Browse recipes</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @if (ViewBag.CheckedItems > 0)
+        {
+            <form asp-action="RemoveChecked" method="post">
+                <button type="submit" class="btn btn-outline-secondary btn-sm">
+                    Remove checked (@ViewBag.CheckedItems)
+                </button>
+            </form>
+        }
+
+        <button type="button" class="btn btn-outline-danger btn-sm"
+                data-bs-toggle="modal" data-bs-target="#clearAllModal">
+            Clear all
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col" style="width: 1%"></th>
+                    <th scope="col">Ingredient</th>
+                    <th scope="col">Quantity</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Values)
+                {
+                    <tr class="@(item.IsChecked ? "table-light" : "")">
+                        <td>
+                            <form asp-action="ToggleChecked" asp-route-id="@item.Id" method="post">
+                                <input type="checkbox" class="form-check-input"
+                                       checked="@item.IsChecked"
+                                       onchange="this.form.submit()"
+                                       aria-label="Mark @item.IngredientName as bought" />
+                            </form>
+                        </td>
+                        <td class="@(item.IsChecked ? "text-decoration-line-through text-muted" : "")">
+                            @item.IngredientName
+                        </td>
+                        <td class="@(item.IsChecked ? "text-decoration-line-through text-muted" : "")">
+                            @item.Quantity.ToString("0.###") @item.MeasurementUnit
+                        </td>
+                        <td class="text-end">
+                            <form asp-action="Remove" asp-route-id="@item.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="modal fade" id="clearAllModal" tabindex="-1" aria-labelledby="clearAllModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="clearAllModalLabel">Clear shopping list?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    This removes all @Model.Values.Count() items from your list. This cannot be undone.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <form asp-action="ClearAll" method="post">
+                        <button type="submit" class="btn btn-danger">Clear all</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <partial name="_Pagination" model="Model" />
+}

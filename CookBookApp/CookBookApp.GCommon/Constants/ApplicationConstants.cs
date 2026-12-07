@@ -13,5 +13,7 @@ public static class ApplicationConstants
         public const int IngredientPageSize = 10;
 
         public const int UserPageSize = 10;
+
+        public const int ShoppingListPageSize = 10;
     }
 }

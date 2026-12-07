@@ -15,4 +15,29 @@ public class ShoppingListService(
     IRecipeIngredientRepository recipeIngredientRepository
     ) : IShoppingListService
 {
+    public async Task<PaginationResult<ShoppingListIndexModel>> GetShoppingListIndexAsync(string userId, int pageNumber)
+    {
+        IQueryable<ShoppingList> shoppingList = 
+            shoppingListRepository.GetAllAsNoTracking().Where(sl => sl.UserId == userId);
+
+        return new PaginationResult<ShoppingListIndexModel>(
+            shoppingList
+                .OrderBy(sl => sl.Ingredient.Name)
+                .ThenBy(sl => sl.Id)
+                .Select(sl => new ShoppingListIndexModel
+                {
+                    Id = sl.Id,
+                    IngredientName = sl.Ingredient.Name,
+                    IsChecked = sl.IsChecked,
+                    Quantity = sl.Quantity,
+                    MeasurementUnit = sl.MeasurementUnit
+                })
+                .Skip((pageNumber - 1) * ShoppingListPageSize)
+                .Take(ShoppingListPageSize)
+                .ToArray(),
+                shoppingList.Count(),
+                pageNumber,
+                ShoppingListPageSize
+            );
+    }
 }
