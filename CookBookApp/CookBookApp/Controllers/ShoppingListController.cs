@@ -19,4 +19,12 @@ public class ShoppingListController(IShoppingListService shoppingListService) : 
 
         return View(paginatedShoppingList);
     }
+
+    [HttpPost]
+    public async Task<IActionResult> AddFromRecipe(int recipeId)
+    {
+        await shoppingListService.AddFromRecipeAsync(GetUserId()!, recipeId);
+
+        return RedirectToAction(nameof(Index));
+    }
 }
