@@ -18,7 +18,7 @@ public interface IRecipeService
 
     Task<PaginationResult<RecipeIndexModel>> SearchAsync(int pageNumber, string? nameFilter, int? categoryId, string userId);
 
-    Task<ModelResponse> DeleteRecipeAsync(int id, string userId);
+    Task<ModelResponse> DeleteRecipeAsync(int recipeId, string userId);
 
     Task<ModelResponse> CreateRecipeAsync(RecipeCreateModel model, string userId);
 
