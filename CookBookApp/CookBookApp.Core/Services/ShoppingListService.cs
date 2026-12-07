@@ -145,21 +145,17 @@ public class ShoppingListService(
 
     public async Task RemoveCheckedAsync(string userId)
     {
-        IQueryable<ShoppingList> checkedItems = shoppingListRepository
-            .GetAllAsNoTracking()
-            .Where(sl => sl.UserId == userId && sl.IsChecked);
-
-        shoppingListRepository.RemoveRange(checkedItems);
-        await shoppingListRepository.SaveChangesAsync();
+        await shoppingListRepository
+        .GetAll()
+        .Where(sl => sl.UserId == userId && sl.IsChecked)
+        .ExecuteDeleteAsync();
     }
 
     public async Task ClearAllAsync(string userId)
     {
-        IQueryable<ShoppingList> shoppingListRows = shoppingListRepository
-            .GetAllAsNoTracking()
-            .Where(sl => sl.UserId == userId);
-
-        shoppingListRepository.RemoveRange(shoppingListRows);
-        await shoppingListRepository.SaveChangesAsync();
+        await shoppingListRepository
+        .GetAll()
+        .Where(sl => sl.UserId == userId)
+        .ExecuteDeleteAsync();
     }
 }
