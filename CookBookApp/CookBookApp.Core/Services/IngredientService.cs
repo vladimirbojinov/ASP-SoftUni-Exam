@@ -97,7 +97,7 @@ public class IngredientService(IIngredientRepository ingredientRepository) : IIn
         );
     }
 
-    public async Task<IngredientDropDown[]> GetDropDownAsync()
+    public async Task<IngredientDropDownModel[]> GetDropDownAsync()
     {
         return await ingredientRepository.GetDropDownAsync();
     }

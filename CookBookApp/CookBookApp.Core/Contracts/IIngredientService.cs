@@ -19,5 +19,5 @@ public interface IIngredientService
 
     Task DeleteIngredientAsync(int id);
 
-    Task<IngredientDropDown[]> GetDropDownAsync();
+    Task<IngredientDropDownModel[]> GetDropDownAsync();
 }

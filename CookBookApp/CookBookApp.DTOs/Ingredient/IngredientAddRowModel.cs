@@ -4,7 +4,7 @@ using static CookBookApp.GCommon.Constants.ModelValidationConstants.Ingredient;
 
 namespace CookBookApp.DTOs.Ingredient;
 
-public class IngredientAddRow
+public class IngredientAddRowModel
 {
     [Required]
     public int Id { get; set; }

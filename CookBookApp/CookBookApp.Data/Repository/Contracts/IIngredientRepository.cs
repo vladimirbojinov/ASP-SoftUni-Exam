@@ -7,7 +7,7 @@ public interface IIngredientRepository : IRepository<Ingredient>
 {
     Task<Ingredient?> FindByIdAsync(int id);
 
-    Task<IngredientDropDown[]> GetDropDownAsync();
+    Task<IngredientDropDownModel[]> GetDropDownAsync();
 
     Task<bool> ExistsByNameAsync(string name);
 

@@ -125,7 +125,7 @@ public class RecipeController(
     }
 
     [HttpPost]
-    public async Task<IActionResult> AddRow(int recipeId, IngredientAddRow newIngredient)
+    public async Task<IActionResult> AddRow(int recipeId, IngredientAddRowModel newIngredient)
     {
         string userId = GetUserId()!;
 

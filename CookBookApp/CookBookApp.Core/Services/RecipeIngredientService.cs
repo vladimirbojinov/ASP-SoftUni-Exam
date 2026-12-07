@@ -14,7 +14,7 @@ public class RecipeIngredientService(
         IRecipeRepository recipeRepository
     ) : IRecipeIngredientService
 {
-    public async Task<ModelResponse> AddRecipeIngredientAsync(int recipeId, IngredientAddRow newIngredient)
+    public async Task<ModelResponse> AddRecipeIngredientAsync(int recipeId, IngredientAddRowModel newIngredient)
     {
         Recipe? recipe = await recipeRepository.GetByIdAsync(recipeId);
 
@@ -48,13 +48,13 @@ public class RecipeIngredientService(
         return new ModelResponse() { Status = ResponseStatus.Success };
     }
 
-    public async Task<IngredientInputViewModel[]> GetRecipeIngredientAsync(int recipeId)
+    public async Task<IngredientInputModel[]> GetRecipeIngredientAsync(int recipeId)
     {
-        IngredientInputViewModel[] recipeIngredients = await recipeIngredientRepository
+        IngredientInputModel[] recipeIngredients = await recipeIngredientRepository
             .GetAllAsNoTracking()
             .Where(ri => ri.RecipeId == recipeId)
             .OrderBy(ri => ri.Ingredient.Name)
-            .Select(ri => new IngredientInputViewModel
+            .Select(ri => new IngredientInputModel
             {
                 Id = ri.IngredientId,
                 Name = ri.Ingredient.Name,

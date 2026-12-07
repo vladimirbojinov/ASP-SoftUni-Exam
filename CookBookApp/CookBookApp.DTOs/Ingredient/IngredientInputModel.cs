@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CookBookApp.DTOs.Ingredient;
 
-public class IngredientInputViewModel
+public class IngredientInputModel
 {
     public int Id { get; set; }
 

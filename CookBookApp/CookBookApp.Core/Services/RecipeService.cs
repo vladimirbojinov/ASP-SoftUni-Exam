@@ -217,7 +217,7 @@ public class RecipeService(
             Servings = recipe.Servings,
             ImageUrl = recipe.ImageUrl,
             Ingredients = recipe.RecipesIngredients
-                .Select(ri => new IngredientInputViewModel()
+                .Select(ri => new IngredientInputModel()
                 {
                     Id = ri.IngredientId,
                     Name = ri.Ingredient.Name,

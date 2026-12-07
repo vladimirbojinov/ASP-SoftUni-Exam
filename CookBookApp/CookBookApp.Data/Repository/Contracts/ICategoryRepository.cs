@@ -11,7 +11,7 @@ public interface ICategoryRepository : IRepository<Category>
 
     Task<Category?> FindByIdAsync(int id);
 
-    Task<CategoryDropDown[]> GetDropDownAsync();
+    Task<CategoryDropDownModel[]> GetDropDownAsync();
 
     Task<Category?> GetFullCategoryAsync(int id);
 }

@@ -33,15 +33,15 @@ public class RecipeEditModel
     public string? ImageUrl { get; set; }
 
     [ValidateNever]
-    public IngredientAddRow NewIngredient { get; set; }
-        = new IngredientAddRow();
+    public IngredientAddRowModel NewIngredient { get; set; }
+        = new IngredientAddRowModel();
 
-    public IngredientInputViewModel[] Ingredients { get; set; } = [];
+    public IngredientInputModel[] Ingredients { get; set; } = [];
 
-    public IngredientDropDown[] IngredientDropDowns { get; set; } = [];
+    public IngredientDropDownModel[] IngredientDropDowns { get; set; } = [];
 
     [Required]
     public int CategoryId { get; set; }
 
-    public CategoryDropDown[] CategoryDropDown { get; set; } = [];
+    public CategoryDropDownModel[] CategoryDropDown { get; set; } = [];
 }

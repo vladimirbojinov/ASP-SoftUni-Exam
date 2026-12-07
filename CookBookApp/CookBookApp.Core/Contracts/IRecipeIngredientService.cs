@@ -5,9 +5,9 @@ namespace CookBookApp.Core.Contracts;
 
 public interface IRecipeIngredientService
 {
-    Task<IngredientInputViewModel[]> GetRecipeIngredientAsync(int recipeId);
+    Task<IngredientInputModel[]> GetRecipeIngredientAsync(int recipeId);
 
-    Task<ModelResponse> AddRecipeIngredientAsync(int recipeId, IngredientAddRow newIngredient);
+    Task<ModelResponse> AddRecipeIngredientAsync(int recipeId, IngredientAddRowModel newIngredient);
 
     Task<ModelResponse> RemoveRecipeIngredientAsync(int recipeId, int ingredientId);
 }

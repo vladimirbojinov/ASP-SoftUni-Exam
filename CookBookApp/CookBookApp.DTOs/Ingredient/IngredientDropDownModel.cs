@@ -2,7 +2,7 @@
 
 namespace CookBookApp.DTOs.Ingredient;
 
-public class IngredientDropDown
+public class IngredientDropDownModel
 {
     public int Id { get; set; }
 

@@ -1,6 +1,6 @@
 ﻿namespace CookBookApp.DTOs.Category;
 
-public class CategoryDropDown
+public class CategoryDropDownModel
 {
     public int Id { get; set; }
 

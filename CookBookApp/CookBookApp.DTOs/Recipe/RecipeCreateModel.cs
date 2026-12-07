@@ -30,5 +30,5 @@ public class RecipeCreateModel
     [Required]
     public int CategoryId { get; set; }
 
-    public CategoryDropDown[] CategoryDropDown { get; set; } = [];
+    public CategoryDropDownModel[] CategoryDropDown { get; set; } = [];
 }

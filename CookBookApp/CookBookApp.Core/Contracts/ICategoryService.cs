@@ -20,5 +20,5 @@ public interface ICategoryService
 
     Task DeleteCategoryAsync(int id);
 
-    Task<CategoryDropDown[]> GetDropDownAsync();
+    Task<CategoryDropDownModel[]> GetDropDownAsync();
 }

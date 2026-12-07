@@ -19,12 +19,12 @@ public class IngredientRepository(CookBookDbContext dbContext)
         return await DbSet.FindAsync(id);
     }
 
-    public async Task<IngredientDropDown[]> GetDropDownAsync()
+    public async Task<IngredientDropDownModel[]> GetDropDownAsync()
     {
         return await DbSet
             .AsNoTracking()
             .OrderBy(i => i.Name)
-            .Select(i => new IngredientDropDown()
+            .Select(i => new IngredientDropDownModel()
             {
                 Id = i.Id,
                 Name = i.Name

@@ -19,10 +19,10 @@ public class CategoryRepository(CookBookDbContext dbContext)
         return await DbSet.AnyAsync(c => c.Name.ToLower() == name.ToLower());
     }
 
-    public async Task<CategoryDropDown[]> GetDropDownAsync()
+    public async Task<CategoryDropDownModel[]> GetDropDownAsync()
     {
         return await DbSet
-            .Select(c => new CategoryDropDown()
+            .Select(c => new CategoryDropDownModel()
             {
                 Id = c.Id,
                 Name = c.Name,

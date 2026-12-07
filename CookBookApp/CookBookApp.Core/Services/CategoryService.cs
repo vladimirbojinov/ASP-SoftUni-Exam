@@ -98,7 +98,7 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
         );
     }
 
-    public async Task<CategoryDropDown[]> GetDropDownAsync()
+    public async Task<CategoryDropDownModel[]> GetDropDownAsync()
     {
         return await categoryRepository.GetDropDownAsync();
     }
