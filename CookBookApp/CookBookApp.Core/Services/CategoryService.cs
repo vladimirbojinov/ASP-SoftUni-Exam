@@ -80,6 +80,8 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
 
         return new PaginationResult<CategoryIndexModel>(
             categories
+                .OrderBy(c => c.Name)
+                .ThenBy(c => c.Id)
                 .Select(c => new CategoryIndexModel()
                 {
                     Id = c.Id,
