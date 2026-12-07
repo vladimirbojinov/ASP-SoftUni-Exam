@@ -1,8 +1,9 @@
-﻿using CookBookApp.Models;
+using CookBookApp.Models;
 using CookBookApp.Data.Repository.Common;
 using CookBookApp.Data.Repository.Contracts;
 using CookBookApp.DTOs.Ingredient;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 namespace CookBookApp.Data.Repository;
 
@@ -11,7 +12,7 @@ public class IngredientRepository(CookBookDbContext dbContext)
 {
     public async Task<bool> ExistsByNameAsync(string name)
     {
-        return await DbSet.AnyAsync(i => i.Name.ToLower() == name.ToLower());
+        return await DbSet.AnyAsync(i => i.Name.ToLower(CultureInfo.CurrentCulture) == name.ToLower(CultureInfo.CurrentCulture));
     }
 
     public async Task<Ingredient?> FindByIdAsync(int id)

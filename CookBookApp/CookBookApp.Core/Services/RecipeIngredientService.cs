@@ -1,4 +1,4 @@
-﻿using CookBookApp.Core.Common;
+using CookBookApp.Core.Common;
 using CookBookApp.Core.Contracts;
 using CookBookApp.Data.Repository.Contracts;
 using CookBookApp.DTOs.Ingredient;
@@ -30,10 +30,12 @@ public class RecipeIngredientService(
             .AnyAsync(ri => ri.RecipeId == recipeId && ri.IngredientId == newIngredient.Id);
 
         if (isIngredientDuplicate)
+        {
             return new ModelResponse() { 
                 Status = ResponseStatus.InvalidOperation,
                 Message = "Ingredient is already added to the recipe!"
             };
+        }
 
         await recipeIngredientRepository.AddAsync(new RecipeIngredient
         {

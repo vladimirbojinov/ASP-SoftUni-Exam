@@ -1,6 +1,5 @@
-﻿using CookBookApp.DTOs.Category;
+using CookBookApp.DTOs.Category;
 using CookBookApp.GCommon.Common;
-using CookBookApp.Models;
 
 namespace CookBookApp.Core.Contracts;
 

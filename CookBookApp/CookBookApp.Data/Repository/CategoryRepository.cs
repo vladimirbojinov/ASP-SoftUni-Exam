@@ -1,4 +1,5 @@
-﻿using CookBookApp.Data.Repository.Common;
+using System.Globalization;
+using CookBookApp.Data.Repository.Common;
 using CookBookApp.Data.Repository.Contracts;
 using CookBookApp.DTOs.Category;
 using CookBookApp.Models;
@@ -16,7 +17,7 @@ public class CategoryRepository(CookBookDbContext dbContext)
 
     public async Task<bool> ExistsByNameAsync(string name)
     {
-        return await DbSet.AnyAsync(c => c.Name.ToLower() == name.ToLower());
+        return await DbSet.AnyAsync(c => c.Name.ToLower(CultureInfo.CurrentCulture) == name.ToLower(CultureInfo.CurrentCulture));
     }
 
     public async Task<CategoryDropDownModel[]> GetDropDownAsync()

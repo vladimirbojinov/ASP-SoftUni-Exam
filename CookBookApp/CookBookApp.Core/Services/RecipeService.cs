@@ -1,4 +1,5 @@
-﻿using CookBookApp.Core.Common;
+using System.Globalization;
+using CookBookApp.Core.Common;
 using CookBookApp.Core.Contracts;
 using CookBookApp.Data.Repository.Contracts;
 using CookBookApp.DTOs.Ingredient;
@@ -21,10 +22,12 @@ public class RecipeService(
     public async Task<ModelResponse> CreateRecipeAsync(RecipeCreateModel model, string userId)
     {
         if (await categoryRepository.ExistsByIdAsync(model.CategoryId) == false)
+        {
             return new ModelResponse() {
                 Status = ResponseStatus.InvalidOperation,
                 Message = "Category wasn't selected!"
             };
+        }
 
         Recipe recipe = new()
         {
@@ -52,10 +55,12 @@ public class RecipeService(
             return new ModelResponse() { Status = ResponseStatus.NotFound };
 
         if (await categoryRepository.ExistsByIdAsync(model.CategoryId) == false)
+        {
             return new ModelResponse() {
                 Status = ResponseStatus.InvalidOperation,
                 Message = "Category wasn't selected!"
             };
+        }
 
         if (model.ImageUrl is null) recipe.ImageUrl = null;
         else recipe.ImageUrl = model.ImageUrl?.Trim();
@@ -149,7 +154,7 @@ public class RecipeService(
                 .Select(ri => new IngredientDetailsModel()
                 {
                     Name = ri.Ingredient.Name.Trim(),
-                    Quantity = ri.Quantity.ToString("0.###"),
+                    Quantity = ri.Quantity.ToString("0.###", CultureInfo.InvariantCulture),
                     MeasurementUnit = DisplayAbbreviatedUnit(ri.MeasurementUnit),
                     Note = ri.Note
                 }).ToArray()
@@ -251,7 +256,7 @@ public class RecipeService(
         return new ModelResponse<RecipeDeleteModel?>() { Status = ResponseStatus.Success, Value = model };
     }
 
-    private string? DisplayAbbreviatedUnit(MeasurementUnit measurementUnit)
+    private static string? DisplayAbbreviatedUnit(MeasurementUnit measurementUnit)
     {
         return measurementUnit switch
         {

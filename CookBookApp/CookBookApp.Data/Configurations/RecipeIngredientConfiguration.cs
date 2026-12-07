@@ -1,4 +1,3 @@
-﻿using CookBookApp.GCommon.Enums;
 using CookBookApp.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;

@@ -2,15 +2,13 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 #nullable disable
 
+using System.ComponentModel.DataAnnotations;
 using CookBookApp.GCommon.Constants;
 using CookBookApp.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.WebUtilities;
-using System.ComponentModel.DataAnnotations;
-using System.Text;
 
 namespace CookBookApp.Web.Areas.Identity.Pages.Account;
 
@@ -88,23 +86,23 @@ public class RegisterModel(
         ExternalLogins = (await signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
         if (ModelState.IsValid)
         {
-            var user = CreateUser();
+            ApplicationUser user = CreateUser();
 
             await userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
             user.Email = Input.Email;
-            var result = await userManager.CreateAsync(user, Input.Password);
+            IdentityResult result = await userManager.CreateAsync(user, Input.Password);
 
             if (result.Succeeded)
             {
                 logger.LogInformation("User created a new account with password.");
 
-                var roleResult = await userManager.AddToRoleAsync(user, Roles.User);
+                IdentityResult roleResult = await userManager.AddToRoleAsync(user, Roles.User);
                 if (roleResult.Succeeded == false) return BadRequest();
 
                 await signInManager.SignInAsync(user, isPersistent: false);
                 return LocalRedirect(returnUrl);                
             }
-            foreach (var error in result.Errors)
+            foreach (IdentityError error in result.Errors)
             {
                 ModelState.AddModelError(string.Empty, error.Description);
             }

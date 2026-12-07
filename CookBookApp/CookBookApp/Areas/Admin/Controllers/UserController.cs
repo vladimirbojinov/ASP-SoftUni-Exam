@@ -1,4 +1,5 @@
-﻿using CookBookApp.Core.Contracts;
+using CookBookApp.Core.Common;
+using CookBookApp.Core.Contracts;
 using CookBookApp.DTOs.User;
 using CookBookApp.GCommon.Common;
 using CookBookApp.GCommon.Constants;
@@ -24,7 +25,7 @@ public class UserController(IUserService userService) : ApplicationController
     [HttpPost]
     public async Task<IActionResult> Promote(string id)
     {
-        var result = await userService.PromoteUserAsync(id);
+        ModelResponse result = await userService.PromoteUserAsync(id);
 
         if (result.Status != ResponseStatus.Success)
         {
@@ -39,7 +40,7 @@ public class UserController(IUserService userService) : ApplicationController
     [HttpPost]
     public async Task<IActionResult> Demote(string id)
     {
-        var result = await userService.DemoteUserAsync(id, GetUserId());
+        ModelResponse result = await userService.DemoteUserAsync(id, GetUserId()!);
 
         if (result.Status != ResponseStatus.Success)
         {

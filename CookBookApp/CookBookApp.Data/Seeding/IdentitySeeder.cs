@@ -1,4 +1,4 @@
-﻿using CookBookApp.GCommon.Enums;
+using CookBookApp.GCommon.Enums;
 using CookBookApp.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -12,25 +12,27 @@ public class IdentitySeeder
 {
     public static async Task SeedAsync(IServiceProvider service)
     {
-        var roleManager = service.GetRequiredService<RoleManager<IdentityRole>>();
-        var userManager = service.GetRequiredService<UserManager<ApplicationUser>>();
-        var context = service.GetRequiredService<CookBookDbContext>();
-        var cfg = service.GetRequiredService<IConfiguration>();
+        RoleManager<IdentityRole> roleManager = service.GetRequiredService<RoleManager<IdentityRole>>();
+        UserManager<ApplicationUser> userManager = service.GetRequiredService<UserManager<ApplicationUser>>();
+        CookBookDbContext context = service.GetRequiredService<CookBookDbContext>();
+        IConfiguration cfg = service.GetRequiredService<IConfiguration>();
 
-        foreach (var role in new[] { User, Administrator })
+        foreach (string? role in new[] { User, Administrator })
         {
             if (await roleManager.RoleExistsAsync(role) == false)
                 await roleManager.CreateAsync(new IdentityRole(role));
         }
 
-        var adminEmail = cfg["AdminUser:Email"];
-        var adminPassword = cfg["AdminUser:Password"];
+        string? adminEmail = cfg["AdminUser:Email"];
+        string? adminPassword = cfg["AdminUser:Password"];
 
         if (string.IsNullOrEmpty(adminEmail) ||
             string.IsNullOrEmpty(adminPassword))
+        {
             throw new InvalidOperationException("Admin user credentials are not configured properly.");
+        }
 
-        var adminUser = await userManager.FindByEmailAsync(adminEmail);
+        ApplicationUser? adminUser = await userManager.FindByEmailAsync(adminEmail);
         if (adminUser is null)
         {
             adminUser = new ApplicationUser
@@ -40,7 +42,7 @@ public class IdentitySeeder
                 EmailConfirmed = true
             };
 
-            var result = await userManager.CreateAsync(adminUser, adminPassword);
+            IdentityResult result = await userManager.CreateAsync(adminUser, adminPassword);
             if (result.Succeeded == false)
                 throw new InvalidOperationException("Failed to create admin user.");
         }
@@ -72,12 +74,12 @@ public class IdentitySeeder
             CreatedByUserId = adminUser.Id,
             RecipesIngredients = new List<RecipeIngredient>
             {
-                new RecipeIngredient { IngredientId = 2, Quantity = 250.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Flour
-                new RecipeIngredient { IngredientId = 3, Quantity = 350.0m, MeasurementUnit = MeasurementUnit.Milliliter, Note = null }, // Milk
-                new RecipeIngredient { IngredientId = 1, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.None, Note = null }, // Egg
-                new RecipeIngredient { IngredientId = 4, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.Tablespoon, Note = null }, // Sugar
-                new RecipeIngredient { IngredientId = 5, Quantity = 0.5m, MeasurementUnit = MeasurementUnit.Teaspoon, Note = null }, // Salt
-                new RecipeIngredient { IngredientId = 6, Quantity = 30.0m, MeasurementUnit = MeasurementUnit.Gram, Note = "Melted" } // Butter
+                new() { IngredientId = 2, Quantity = 250.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Flour
+                new() { IngredientId = 3, Quantity = 350.0m, MeasurementUnit = MeasurementUnit.Milliliter, Note = null }, // Milk
+                new() { IngredientId = 1, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.None, Note = null }, // Egg
+                new() { IngredientId = 4, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.Tablespoon, Note = null }, // Sugar
+                new() { IngredientId = 5, Quantity = 0.5m, MeasurementUnit = MeasurementUnit.Teaspoon, Note = null }, // Salt
+                new() { IngredientId = 6, Quantity = 30.0m, MeasurementUnit = MeasurementUnit.Gram, Note = "Melted" } // Butter
             }
         },
 
@@ -94,11 +96,11 @@ public class IdentitySeeder
             CreatedByUserId = adminUser.Id,
             RecipesIngredients = new List<RecipeIngredient>
             {
-                new RecipeIngredient { IngredientId = 11, Quantity = 400.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Spaghetti
-                new RecipeIngredient { IngredientId = 7, Quantity = 500.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Minced Beef
-                new RecipeIngredient { IngredientId = 8, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.None, Note = "Medium" }, // Onion
-                new RecipeIngredient { IngredientId = 9, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.None, Note = "Cloves" }, // Garlic
-                new RecipeIngredient { IngredientId = 10, Quantity = 800.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null } // Crushed Tomatoes
+                new() { IngredientId = 11, Quantity = 400.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Spaghetti
+                new() { IngredientId = 7, Quantity = 500.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Minced Beef
+                new() { IngredientId = 8, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.None, Note = "Medium" }, // Onion
+                new() { IngredientId = 9, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.None, Note = "Cloves" }, // Garlic
+                new() { IngredientId = 10, Quantity = 800.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null } // Crushed Tomatoes
             }
         },
 
@@ -115,12 +117,12 @@ public class IdentitySeeder
             CreatedByUserId = adminUser.Id,
             RecipesIngredients = new List<RecipeIngredient>
             {
-                new RecipeIngredient { IngredientId = 6, Quantity = 220.0m, MeasurementUnit = MeasurementUnit.Gram, Note = "Softened" }, // Butter
-                new RecipeIngredient { IngredientId = 4, Quantity = 200.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Sugar
-                new RecipeIngredient { IngredientId = 1, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.None, Note = null }, // Egg
-                new RecipeIngredient { IngredientId = 2, Quantity = 300.0m, MeasurementUnit = MeasurementUnit.Gram, Note = "All-purpose" }, // Flour
-                new RecipeIngredient { IngredientId = 13, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.Teaspoon, Note = null }, // Baking Soda
-                new RecipeIngredient { IngredientId = 12, Quantity = 250.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null } // Chocolate Chips
+                new() { IngredientId = 6, Quantity = 220.0m, MeasurementUnit = MeasurementUnit.Gram, Note = "Softened" }, // Butter
+                new() { IngredientId = 4, Quantity = 200.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Sugar
+                new() { IngredientId = 1, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.None, Note = null }, // Egg
+                new() { IngredientId = 2, Quantity = 300.0m, MeasurementUnit = MeasurementUnit.Gram, Note = "All-purpose" }, // Flour
+                new() { IngredientId = 13, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.Teaspoon, Note = null }, // Baking Soda
+                new() { IngredientId = 12, Quantity = 250.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null } // Chocolate Chips
             }
         },
 
@@ -137,10 +139,10 @@ public class IdentitySeeder
             CreatedByUserId = adminUser.Id,
             RecipesIngredients = new List<RecipeIngredient>
             {
-                new RecipeIngredient { IngredientId = 14, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.None, Note = "Head" }, // Romaine Lettuce
-                new RecipeIngredient { IngredientId = 15, Quantity = 120.0m, MeasurementUnit = MeasurementUnit.Milliliter, Note = null }, // Caesar Dressing
-                new RecipeIngredient { IngredientId = 16, Quantity = 50.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Parmesan Cheese
-                new RecipeIngredient { IngredientId = 17, Quantity = 80.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null } // Croutons
+                new() { IngredientId = 14, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.None, Note = "Head" }, // Romaine Lettuce
+                new() { IngredientId = 15, Quantity = 120.0m, MeasurementUnit = MeasurementUnit.Milliliter, Note = null }, // Caesar Dressing
+                new() { IngredientId = 16, Quantity = 50.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Parmesan Cheese
+                new() { IngredientId = 17, Quantity = 80.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null } // Croutons
             }
         },
 
@@ -157,10 +159,10 @@ public class IdentitySeeder
             CreatedByUserId = adminUser.Id,
             RecipesIngredients = new List<RecipeIngredient>
             {
-                new RecipeIngredient { IngredientId = 18, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.None, Note = "Slice" }, // Sourdough Bread
-                new RecipeIngredient { IngredientId = 19, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.None, Note = "Ripe" }, // Avocado
-                new RecipeIngredient { IngredientId = 20, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.Tablespoon, Note = null }, // Lemon Juice
-                new RecipeIngredient { IngredientId = 5, Quantity = 0.25m, MeasurementUnit = MeasurementUnit.Teaspoon, Note = null } // Salt
+                new() { IngredientId = 18, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.None, Note = "Slice" }, // Sourdough Bread
+                new() { IngredientId = 19, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.None, Note = "Ripe" }, // Avocado
+                new() { IngredientId = 20, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.Tablespoon, Note = null }, // Lemon Juice
+                new() { IngredientId = 5, Quantity = 0.25m, MeasurementUnit = MeasurementUnit.Teaspoon, Note = null } // Salt
             }
         },
 
@@ -177,11 +179,11 @@ public class IdentitySeeder
             CreatedByUserId = adminUser.Id,
             RecipesIngredients = new List<RecipeIngredient>
             {
-                new RecipeIngredient { IngredientId = 21, Quantity = 200.0m, MeasurementUnit = MeasurementUnit.Gram, Note = "Florets" }, // Broccoli
-                new RecipeIngredient { IngredientId = 22, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.None, Note = null }, // Bell Pepper
-                new RecipeIngredient { IngredientId = 30, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.Tablespoon, Note = null }, // Olive Oil
-                new RecipeIngredient { IngredientId = 23, Quantity = 45.0m, MeasurementUnit = MeasurementUnit.Milliliter, Note = null }, // Soy Sauce
-                new RecipeIngredient { IngredientId = 9, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.None, Note = "Cloves" } // Garlic
+                new() { IngredientId = 21, Quantity = 200.0m, MeasurementUnit = MeasurementUnit.Gram, Note = "Florets" }, // Broccoli
+                new() { IngredientId = 22, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.None, Note = null }, // Bell Pepper
+                new() { IngredientId = 30, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.Tablespoon, Note = null }, // Olive Oil
+                new() { IngredientId = 23, Quantity = 45.0m, MeasurementUnit = MeasurementUnit.Milliliter, Note = null }, // Soy Sauce
+                new() { IngredientId = 9, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.None, Note = "Cloves" } // Garlic
             }
         },
 
@@ -198,12 +200,12 @@ public class IdentitySeeder
             CreatedByUserId = adminUser.Id,
             RecipesIngredients = new List<RecipeIngredient>
             {
-                new RecipeIngredient { IngredientId = 2, Quantity = 200.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Flour
-                new RecipeIngredient { IngredientId = 4, Quantity = 150.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Sugar
-                new RecipeIngredient { IngredientId = 24, Quantity = 1.5m, MeasurementUnit = MeasurementUnit.Teaspoon, Note = null }, // Baking Powder
-                new RecipeIngredient { IngredientId = 6, Quantity = 100.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Butter
-                new RecipeIngredient { IngredientId = 3, Quantity = 120.0m, MeasurementUnit = MeasurementUnit.Milliliter, Note = null }, // Milk
-                new RecipeIngredient { IngredientId = 1, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.None, Note = null } // Egg
+                new() { IngredientId = 2, Quantity = 200.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Flour
+                new() { IngredientId = 4, Quantity = 150.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Sugar
+                new() { IngredientId = 24, Quantity = 1.5m, MeasurementUnit = MeasurementUnit.Teaspoon, Note = null }, // Baking Powder
+                new() { IngredientId = 6, Quantity = 100.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Butter
+                new() { IngredientId = 3, Quantity = 120.0m, MeasurementUnit = MeasurementUnit.Milliliter, Note = null }, // Milk
+                new() { IngredientId = 1, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.None, Note = null } // Egg
             }
         },
 
@@ -220,12 +222,12 @@ public class IdentitySeeder
             CreatedByUserId = adminUser.Id,
             RecipesIngredients = new List<RecipeIngredient>
             {
-                new RecipeIngredient { IngredientId = 25, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.None, Note = null }, // Cucumber
-                new RecipeIngredient { IngredientId = 26, Quantity = 3.0m, MeasurementUnit = MeasurementUnit.None, Note = null }, // Tomato
-                new RecipeIngredient { IngredientId = 8, Quantity = 0.5m, MeasurementUnit = MeasurementUnit.None, Note = "Red" }, // Onion
-                new RecipeIngredient { IngredientId = 28, Quantity = 100.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Kalamata Olives
-                new RecipeIngredient { IngredientId = 27, Quantity = 150.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Feta Cheese
-                new RecipeIngredient { IngredientId = 30, Quantity = 3.0m, MeasurementUnit = MeasurementUnit.Tablespoon, Note = null } // Olive Oil
+                new() { IngredientId = 25, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.None, Note = null }, // Cucumber
+                new() { IngredientId = 26, Quantity = 3.0m, MeasurementUnit = MeasurementUnit.None, Note = null }, // Tomato
+                new() { IngredientId = 8, Quantity = 0.5m, MeasurementUnit = MeasurementUnit.None, Note = "Red" }, // Onion
+                new() { IngredientId = 28, Quantity = 100.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Kalamata Olives
+                new() { IngredientId = 27, Quantity = 150.0m, MeasurementUnit = MeasurementUnit.Gram, Note = null }, // Feta Cheese
+                new() { IngredientId = 30, Quantity = 3.0m, MeasurementUnit = MeasurementUnit.Tablespoon, Note = null } // Olive Oil
             }
         },
 
@@ -242,10 +244,10 @@ public class IdentitySeeder
             CreatedByUserId = adminUser.Id,
             RecipesIngredients = new List<RecipeIngredient>
             {
-                new RecipeIngredient { IngredientId = 1, Quantity = 3.0m, MeasurementUnit = MeasurementUnit.None, Note = null }, // Egg
-                new RecipeIngredient { IngredientId = 3, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.Tablespoon, Note = null }, // Milk
-                new RecipeIngredient { IngredientId = 6, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.Tablespoon, Note = null }, // Butter
-                new RecipeIngredient { IngredientId = 5, Quantity = 0.25m, MeasurementUnit = MeasurementUnit.Teaspoon, Note = null } // Salt
+                new() { IngredientId = 1, Quantity = 3.0m, MeasurementUnit = MeasurementUnit.None, Note = null }, // Egg
+                new() { IngredientId = 3, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.Tablespoon, Note = null }, // Milk
+                new() { IngredientId = 6, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.Tablespoon, Note = null }, // Butter
+                new() { IngredientId = 5, Quantity = 0.25m, MeasurementUnit = MeasurementUnit.Teaspoon, Note = null } // Salt
             }
         },
 
@@ -262,10 +264,10 @@ public class IdentitySeeder
             CreatedByUserId = adminUser.Id,
             RecipesIngredients = new List<RecipeIngredient>
             {
-                new RecipeIngredient { IngredientId = 29, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.None, Note = null }, // Chicken Breast
-                new RecipeIngredient { IngredientId = 30, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.Tablespoon, Note = null }, // Olive Oil
-                new RecipeIngredient { IngredientId = 9, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.Teaspoon, Note = "Powder" }, // Garlic
-                new RecipeIngredient { IngredientId = 5, Quantity = 0.5m, MeasurementUnit = MeasurementUnit.Teaspoon, Note = null } // Salt
+                new() { IngredientId = 29, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.None, Note = null }, // Chicken Breast
+                new() { IngredientId = 30, Quantity = 2.0m, MeasurementUnit = MeasurementUnit.Tablespoon, Note = null }, // Olive Oil
+                new() { IngredientId = 9, Quantity = 1.0m, MeasurementUnit = MeasurementUnit.Teaspoon, Note = "Powder" }, // Garlic
+                new() { IngredientId = 5, Quantity = 0.5m, MeasurementUnit = MeasurementUnit.Teaspoon, Note = null } // Salt
             }
         });
     }

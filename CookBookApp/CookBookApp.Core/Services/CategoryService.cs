@@ -1,8 +1,6 @@
-﻿using CookBookApp.Core.Contracts;
-using CookBookApp.Data.Repository;
+using CookBookApp.Core.Contracts;
 using CookBookApp.Data.Repository.Contracts;
 using CookBookApp.DTOs.Category;
-using CookBookApp.DTOs.Ingredient;
 using CookBookApp.GCommon.Common;
 using CookBookApp.Models;
 using Microsoft.EntityFrameworkCore;
@@ -48,7 +46,7 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
 
     public async Task<CategoryCreateModel> GetCategoryForCreateAsync()
     {
-        return new CategoryCreateModel();
+        return new();
     }
 
     public async Task<CategoryDeleteModel> GetCategoryForDeleteAsync(int id)

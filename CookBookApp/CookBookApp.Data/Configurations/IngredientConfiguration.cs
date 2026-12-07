@@ -1,4 +1,4 @@
-﻿using CookBookApp.Models;
+using CookBookApp.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -6,7 +6,7 @@ namespace CookBookApp.Data.Configurations;
 
 public class IngredientConfiguration : IEntityTypeConfiguration<Ingredient>
 {
-    private static readonly List<Ingredient> Ingredients =
+    private static readonly List<Ingredient> _ingredients =
     [
         new Ingredient { Id = 1, Name = "Egg" },
         new Ingredient { Id = 2, Name = "Flour" },
@@ -42,6 +42,6 @@ public class IngredientConfiguration : IEntityTypeConfiguration<Ingredient>
 
     public void Configure(EntityTypeBuilder<Ingredient> builder)
     {
-        builder.HasData(Ingredients);
+        builder.HasData(_ingredients);
     }
 }

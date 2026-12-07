@@ -1,4 +1,4 @@
-﻿using CookBookApp.Core.Common;
+using CookBookApp.Core.Common;
 using CookBookApp.Core.Contracts;
 using CookBookApp.DTOs.Ingredient;
 using CookBookApp.DTOs.Recipe;
@@ -92,7 +92,8 @@ public class RecipeController(
             ModelState.AddModelError(string.Empty, response.Message);
             return View(model);
         }
-        else if (response.Status is ResponseStatus.NotFound) return NotFound();
+
+        if (response.Status is ResponseStatus.NotFound) return NotFound();
 
         return RedirectToAction(nameof(Index));
     }

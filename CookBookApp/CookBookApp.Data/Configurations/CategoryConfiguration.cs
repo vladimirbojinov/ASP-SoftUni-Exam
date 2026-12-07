@@ -1,4 +1,4 @@
-﻿using CookBookApp.Models;
+using CookBookApp.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -6,7 +6,7 @@ namespace CookBookApp.Data.Configurations;
 
 public class CategoryConfiguration : IEntityTypeConfiguration<Category>
 {
-    private static readonly List<Category> Categories =
+    private static readonly List<Category> _categories =
     [
         new Category { Id = 1, Name = "Breakfast" },
         new Category { Id = 2, Name = "Main Course" },
@@ -16,6 +16,6 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
 
     public void Configure(EntityTypeBuilder<Category> builder)
     {
-        builder.HasData(Categories);
+        builder.HasData(_categories);
     }
 }

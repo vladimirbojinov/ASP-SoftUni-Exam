@@ -1,4 +1,4 @@
-﻿using CookBookApp.Core.Common;
+using CookBookApp.Core.Common;
 using CookBookApp.GCommon.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,10 +11,14 @@ namespace CookBookApp.Web.Controllers;
 public abstract class ApplicationController : Controller
 {
     protected string? GetUserId()
-        => User.FindFirstValue(ClaimTypes.NameIdentifier);
+    {
+        return User.FindFirstValue(ClaimTypes.NameIdentifier);
+    }
 
     protected string? GetUserEmail()
-        => User.FindFirstValue(ClaimTypes.Email);
+    {
+        return User.FindFirstValue(ClaimTypes.Email);
+    }
 
     protected bool IsUserAuthenticated
         => User.Identity?.IsAuthenticated ?? false;

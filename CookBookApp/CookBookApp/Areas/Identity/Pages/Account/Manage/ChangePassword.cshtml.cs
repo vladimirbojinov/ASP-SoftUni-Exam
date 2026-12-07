@@ -12,21 +12,14 @@ using System.ComponentModel.DataAnnotations;
 namespace CookBookApp.Web.Areas.Identity.Pages.Account.Manage;
 
 [Authorize]
-public class ChangePasswordModel : PageModel
+public class ChangePasswordModel(
+    UserManager<ApplicationUser> userManager,
+    SignInManager<ApplicationUser> signInManager,
+    ILogger<ChangePasswordModel> logger) : PageModel
 {
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly SignInManager<ApplicationUser> _signInManager;
-    private readonly ILogger<ChangePasswordModel> _logger;
-
-    public ChangePasswordModel(
-        UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager,
-        ILogger<ChangePasswordModel> logger)
-    {
-        _userManager = userManager;
-        _signInManager = signInManager;
-        _logger = logger;
-    }
+    private readonly UserManager<ApplicationUser> _userManager = userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
+    private readonly ILogger<ChangePasswordModel> _logger = logger;
 
     /// <summary>
     ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
@@ -79,13 +72,13 @@ public class ChangePasswordModel : PageModel
 
     public async Task<IActionResult> OnGetAsync()
     {
-        var user = await _userManager.GetUserAsync(User);
+        ApplicationUser user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
             return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
         }
 
-        var hasPassword = await _userManager.HasPasswordAsync(user);
+        bool hasPassword = await _userManager.HasPasswordAsync(user);
         if (!hasPassword)
         {
             return RedirectToPage("./SetPassword");
@@ -101,16 +94,16 @@ public class ChangePasswordModel : PageModel
             return Page();
         }
 
-        var user = await _userManager.GetUserAsync(User);
+        ApplicationUser user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
             return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
         }
 
-        var changePasswordResult = await _userManager.ChangePasswordAsync(user, Input.OldPassword, Input.NewPassword);
+        IdentityResult changePasswordResult = await _userManager.ChangePasswordAsync(user, Input.OldPassword, Input.NewPassword);
         if (!changePasswordResult.Succeeded)
         {
-            foreach (var error in changePasswordResult.Errors)
+            foreach (IdentityError error in changePasswordResult.Errors)
             {
                 ModelState.AddModelError(string.Empty, error.Description);
             }
