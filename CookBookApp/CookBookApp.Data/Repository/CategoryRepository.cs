@@ -31,7 +31,7 @@ public class CategoryRepository(CookBookDbContext dbContext)
             .ToArrayAsync();
     }
 
-    public async Task<Category?> FindByIdAsync(int id)
+    public async Task<Category?> GetByIdAsync(int id)
     {
         return await DbSet.FindAsync(id);
     }
@@ -39,6 +39,7 @@ public class CategoryRepository(CookBookDbContext dbContext)
     public async Task<Category?> GetFullCategoryAsync(int id)
     {
         return await DbSet
+            .AsNoTracking()
             .Include(c => c.Recipes)
             .FirstOrDefaultAsync(c => c.Id == id);
     }

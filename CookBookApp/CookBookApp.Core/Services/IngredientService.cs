@@ -24,7 +24,7 @@ public class IngredientService(IIngredientRepository ingredientRepository) : IIn
 
     public async Task DeleteIngredientAsync(int id)
     {
-        Ingredient ingredient = await ingredientRepository.FindByIdAsync(id)
+        Ingredient ingredient = await ingredientRepository.GetByIdAsync(id)
             ?? throw new ArgumentException("Ingredient not found!");
 
         ingredientRepository.Remove(ingredient);
@@ -33,7 +33,7 @@ public class IngredientService(IIngredientRepository ingredientRepository) : IIn
 
     public async Task EditIngredientAsync(IngredientEditModel model)
     {
-        Ingredient ingredient = await ingredientRepository.FindByIdAsync(model.Id)
+        Ingredient ingredient = await ingredientRepository.GetByIdAsync(model.Id)
             ?? throw new ArgumentException("Ingredient not found!");
 
         if (await ingredientRepository.ExistsByNameAsync(model.Name.Trim()))
@@ -63,7 +63,7 @@ public class IngredientService(IIngredientRepository ingredientRepository) : IIn
 
     public async Task<IngredientEditModel> GetIngredientForEditAsync(int id)
     {
-        Ingredient ingredient = await ingredientRepository.FindByIdAsync(id)
+        Ingredient ingredient = await ingredientRepository.GetByIdAsync(id)
             ?? throw new ArgumentException("Ingredient not found!");
 
         return new IngredientEditModel()

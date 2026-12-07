@@ -11,10 +11,10 @@ public class IngredientRepository(CookBookDbContext dbContext)
 {
     public async Task<bool> ExistsByNameAsync(string name)
     {
-        return await DbSet.AnyAsync(c => c.Name.ToLower() == name.Trim().ToLowerInvariant()); ;
+        return await DbSet.AnyAsync(c => c.Name.ToLower() == name.Trim().ToLowerInvariant());
     }
 
-    public async Task<Ingredient?> FindByIdAsync(int id)
+    public async Task<Ingredient?> GetByIdAsync(int id)
     {
         return await DbSet.FindAsync(id);
     }
@@ -35,6 +35,7 @@ public class IngredientRepository(CookBookDbContext dbContext)
     public async Task<Ingredient?> GetFullIngredientAsync(int id)
     {
         return await DbSet
+            .AsNoTracking()
             .Include(i => i.RecipesIngredients)
             .FirstOrDefaultAsync(i => i.Id == id);
     }

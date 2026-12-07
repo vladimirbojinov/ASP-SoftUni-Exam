@@ -20,7 +20,7 @@ public class RecipeIngredientService(
         if (recipe is null) 
             return new ModelResponse() { Status = ResponseStatus.NotFound };
 
-        Ingredient? ingredient = await ingredientRepository.FindByIdAsync(newIngredient.Id);
+        Ingredient? ingredient = await ingredientRepository.GetByIdAsync(newIngredient.Id);
 
         if (ingredient is null)
             return new ModelResponse() { Status = ResponseStatus.NotFound };
@@ -75,7 +75,7 @@ public class RecipeIngredientService(
         if (recipe is null)
             return new ModelResponse() { Status = ResponseStatus.NotFound };
 
-        Ingredient? ingredient = await ingredientRepository.FindByIdAsync(ingredientId);
+        Ingredient? ingredient = await ingredientRepository.GetByIdAsync(ingredientId);
 
         if (ingredient is null)
             return new ModelResponse() { Status = ResponseStatus.NotFound };

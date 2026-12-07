@@ -24,7 +24,7 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
 
     public async Task DeleteCategoryAsync(int id)
     {
-        Category category = await categoryRepository.FindByIdAsync(id)
+        Category category = await categoryRepository.GetByIdAsync(id)
             ?? throw new ArgumentException("Category not found!");
 
         categoryRepository.Remove(category);
@@ -33,7 +33,7 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
 
     public async Task EditCategoryAsync(CategoryEditModel model)
     {
-        Category category = await categoryRepository.FindByIdAsync(model.Id)
+        Category category = await categoryRepository.GetByIdAsync(model.Id)
             ?? throw new ArgumentException("Category not found!");
 
         if (await categoryRepository.ExistsByNameAsync(model.Name.Trim()))
@@ -63,7 +63,7 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
 
     public async Task<CategoryEditModel> GetCategoryForEditAsync(int id)
     {
-        Category category = await categoryRepository.FindByIdAsync(id)
+        Category category = await categoryRepository.GetByIdAsync(id)
             ?? throw new ArgumentException("Category not found!");
 
         return new CategoryEditModel()
