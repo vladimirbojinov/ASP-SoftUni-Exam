@@ -47,7 +47,8 @@ public class ShoppingListService(
         ShoppingListCreateModel[] newShoppingList =
             recipeIngredientRepository
             .GetAllAsNoTracking()
-            .Where(ri => ri.RecipeId == recipeId)
+            .Where(ri => ri.RecipeId == recipeId &&
+                   ri.Recipe.CreatedByUserId == userId)
             .Select(ri => new ShoppingListCreateModel
             {
                 IngredientId = ri.IngredientId,
