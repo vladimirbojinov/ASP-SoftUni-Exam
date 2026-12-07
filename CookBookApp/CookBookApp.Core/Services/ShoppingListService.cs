@@ -5,6 +5,7 @@ using CookBookApp.DTOs.ShoppingList;
 using CookBookApp.GCommon.Common;
 using CookBookApp.GCommon.Enums;
 using CookBookApp.Models;
+using Microsoft.EntityFrameworkCore;
 using static CookBookApp.GCommon.Constants.ApplicationConstants.PageSize;
 
 namespace CookBookApp.Core.Services;
@@ -18,11 +19,11 @@ public class ShoppingListService(
     {
         pageNumber = Math.Max(pageNumber, 1);
 
-        IQueryable<ShoppingList> shoppingList = 
+        IQueryable<ShoppingList> shoppingList =
             shoppingListRepository.GetAllAsNoTracking().Where(sl => sl.UserId == userId);
 
         return new PaginationResult<ShoppingListIndexModel>(
-            shoppingList
+            await shoppingList
                 .OrderBy(sl => sl.Ingredient.Name)
                 .ThenBy(sl => sl.Id)
                 .Select(sl => new ShoppingListIndexModel
@@ -35,8 +36,8 @@ public class ShoppingListService(
                 })
                 .Skip((pageNumber - 1) * ShoppingListPageSize)
                 .Take(ShoppingListPageSize)
-                .ToArray(),
-                shoppingList.Count(),
+                .ToArrayAsync(),
+                await shoppingList.CountAsync(),
                 pageNumber,
                 ShoppingListPageSize
             );
@@ -45,7 +46,7 @@ public class ShoppingListService(
     public async Task AddFromRecipeAsync(string userId, int recipeId)
     {
         ShoppingListCreateModel[] newShoppingList =
-            recipeIngredientRepository
+            await recipeIngredientRepository
             .GetAllAsNoTracking()
             .Where(ri => ri.RecipeId == recipeId &&
                    ri.Recipe.CreatedByUserId == userId)
@@ -56,12 +57,12 @@ public class ShoppingListService(
                 Quantity = ri.Quantity,
                 MeasurementUnit = ri.MeasurementUnit
             })
-            .ToArray();
+            .ToArrayAsync();
 
-        ShoppingList[] currentShoppingList = shoppingListRepository
+        ShoppingList[] currentShoppingList = await shoppingListRepository
             .GetAll()
             .Where(sl => sl.UserId == userId)
-            .ToArray();
+            .ToArrayAsync();
 
         foreach (ShoppingListCreateModel model in newShoppingList)
         {
@@ -94,9 +95,9 @@ public class ShoppingListService(
 
     public async Task<ModelResponse> RemoveAsync(string userId, int shoppingRowId)
     {
-        ShoppingList? shoppingRow = shoppingListRepository
+        ShoppingList? shoppingRow = await shoppingListRepository
             .GetAllAsNoTracking()
-            .FirstOrDefault(sl => sl.Id == shoppingRowId && sl.UserId == userId);
+            .FirstOrDefaultAsync(sl => sl.Id == shoppingRowId && sl.UserId == userId);
 
         if (shoppingRow is null)
         {
@@ -119,9 +120,9 @@ public class ShoppingListService(
 
     public async Task<ModelResponse> ToggleCheckedAsync(string userId, int shoppingRowId)
     {
-        ShoppingList? shoppingRow = shoppingListRepository
+        ShoppingList? shoppingRow = await shoppingListRepository
             .GetAll()
-            .FirstOrDefault(sl => sl.Id == shoppingRowId && sl.UserId == userId);
+            .FirstOrDefaultAsync(sl => sl.Id == shoppingRowId && sl.UserId == userId);
 
         if (shoppingRow is null)
         {
@@ -135,9 +136,9 @@ public class ShoppingListService(
         shoppingRow.IsChecked = !shoppingRow.IsChecked;
         await shoppingListRepository.SaveChangesAsync();
 
-        return new ModelResponse 
-        { 
-            Status = ResponseStatus.Success, 
+        return new ModelResponse
+        {
+            Status = ResponseStatus.Success,
             Message = "Shopping row checked status toggled successfully."
         };
     }
