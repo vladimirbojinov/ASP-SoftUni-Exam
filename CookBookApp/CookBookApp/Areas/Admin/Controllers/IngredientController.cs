@@ -2,11 +2,13 @@
 using CookBookApp.DTOs.Ingredient;
 using CookBookApp.GCommon.Common;
 using CookBookApp.GCommon.Constants;
+using CookBookApp.Web.Controllers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace CookBookApp.Web.Controllers;
+namespace CookBookApp.Web.Areas.Admin.Controllers;
 
+[Area("Admin")]
 [Authorize(Roles = Roles.Administrator)]
 public class IngredientController(IIngredientService ingredientService) : ApplicationController
 {

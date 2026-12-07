@@ -1,14 +1,14 @@
 ﻿using CookBookApp.Core.Contracts;
-using CookBookApp.Core.Services;
 using CookBookApp.DTOs.Category;
-using CookBookApp.DTOs.Ingredient;
 using CookBookApp.GCommon.Common;
 using CookBookApp.GCommon.Constants;
+using CookBookApp.Web.Controllers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace CookBookApp.Web.Controllers;
+namespace CookBookApp.Web.Areas.Admin.Controllers;
 
+[Area("Admin")]
 [Authorize(Roles = Roles.Administrator)]
 public class CategoryController(ICategoryService categoryService) : ApplicationController
 {
