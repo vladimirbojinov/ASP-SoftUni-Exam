@@ -7,6 +7,7 @@ using System.Security.Claims;
 namespace CookBookApp.Web.Controllers;
 
 [Authorize]
+[AutoValidateAntiforgeryToken]
 public abstract class ApplicationController : Controller
 {
     protected string? GetUserId()
