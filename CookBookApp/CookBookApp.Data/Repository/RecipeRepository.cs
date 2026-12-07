@@ -1,4 +1,4 @@
-﻿using CookBookApp.Models;
+using CookBookApp.Models;
 using CookBookApp.Data.Repository.Common;
 using CookBookApp.Data.Repository.Contracts;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +20,6 @@ public class RecipeRepository(CookBookDbContext dbContext)
             .Include(r => r.Category)
             .Include(r => r.RecipesIngredients)
             .ThenInclude(r => r.Ingredient)
-            .SingleOrDefaultAsync(r => r.Id == id);
+            .FirstOrDefaultAsync(r => r.Id == id);
     }
 }
