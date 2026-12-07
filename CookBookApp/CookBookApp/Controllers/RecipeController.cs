@@ -70,18 +70,28 @@ public class RecipeController(
     [HttpPost]
     public async Task<IActionResult> Edit(RecipeEditModel model)
     {
+        string userId = GetUserId()!;
+
         if (ModelState.IsValid == false)
         {
+            ModelResponse<RecipeEditModel?> accessCheck = await recipeService.GetRecipeForEditAsync(model.Id, userId);
+
+            if (accessCheck.Status is ResponseStatus.NotFound) return NotFound();
+            if (accessCheck.Status is ResponseStatus.Forbidden) return Forbid();
+
             ModelState.AddModelError(string.Empty, "Invalid recipe model!");
 
-            model.CategoryDropDown = await categoryService.GetDropDownAsync();
-            model.IngredientDropDowns = await ingredientService.GetDropDownAsync();
-            model.Ingredients = await recipeIngredientService.GetRecipeIngredientAsync(model.Id);
+            model.CategoryDropDown = accessCheck.Value!.CategoryDropDown;
+            model.IngredientDropDowns = accessCheck.Value.IngredientDropDowns;
+            model.Ingredients = accessCheck.Value.Ingredients;
 
             return View(model);
         }
 
-        ModelResponse response = await recipeService.EditRecipeAsync(model);
+        ModelResponse response = await recipeService.EditRecipeAsync(model, userId);
+
+        if (response.Status is ResponseStatus.NotFound) return NotFound();
+        if (response.Status is ResponseStatus.Forbidden) return Forbid();
 
         if (response.Status is ResponseStatus.InvalidOperation)
         {
@@ -92,8 +102,6 @@ public class RecipeController(
             ModelState.AddModelError(string.Empty, response.Message);
             return View(model);
         }
-
-        if (response.Status is ResponseStatus.NotFound) return NotFound();
 
         return RedirectToAction(nameof(Index));
     }
@@ -109,7 +117,10 @@ public class RecipeController(
     [HttpPost]
     public async Task<IActionResult> DeleteConfirm(int id)
     {
-        await recipeService.DeleteRecipeAsync(id);
+        ModelResponse response = await recipeService.DeleteRecipeAsync(id, GetUserId()!);
+
+        if (response.Status is ResponseStatus.NotFound) return NotFound();
+        if (response.Status is ResponseStatus.Forbidden) return Forbid();
 
         return RedirectToAction(nameof(Index));
     }
@@ -117,7 +128,7 @@ public class RecipeController(
     [HttpGet]
     public async Task<IActionResult> Search(string? nameFilter, int? categoryId, int page = 1)
     {
-        PaginationResult<RecipeIndexModel> filteredRecipes = 
+        PaginationResult<RecipeIndexModel> filteredRecipes =
             await recipeService.SearchAsync(page, nameFilter, categoryId, GetUserId()!);
 
         ViewData["CategoriesDropDown"] = await categoryService.GetDropDownAsync();
@@ -133,21 +144,28 @@ public class RecipeController(
         if (!ModelState.IsValid)
         {
             ModelState.AddModelError(string.Empty, "Invalid ingredient model!");
-            ModelResponse<RecipeEditModel?>? editResponse = await recipeService.GetRecipeForEditAsync(recipeId, userId);
+            ModelResponse<RecipeEditModel?> editResponse = await recipeService.GetRecipeForEditAsync(recipeId, userId);
+
             if (editResponse.Status is ResponseStatus.NotFound) return NotFound();
+            if (editResponse.Status is ResponseStatus.Forbidden) return Forbid();
+
             return View(nameof(Edit), editResponse.Value);
         }
 
-        ModelResponse response = await recipeIngredientService.AddRecipeIngredientAsync(recipeId, newIngredient);
+        ModelResponse response = await recipeIngredientService.AddRecipeIngredientAsync(recipeId, newIngredient, userId);
 
         if (response.Status is ResponseStatus.NotFound) return NotFound();
+        if (response.Status is ResponseStatus.Forbidden) return Forbid();
 
         if (response.Status is ResponseStatus.InvalidOperation)
         {
             ModelState.AddModelError(string.Empty, response.Message);
 
-            ModelResponse<RecipeEditModel?>? editResponse = await recipeService.GetRecipeForEditAsync(recipeId, userId);
+            ModelResponse<RecipeEditModel?> editResponse = await recipeService.GetRecipeForEditAsync(recipeId, userId);
+
             if (editResponse.Status is ResponseStatus.NotFound) return NotFound();
+            if (editResponse.Status is ResponseStatus.Forbidden) return Forbid();
+
             return View(nameof(Edit), editResponse.Value);
         }
 
@@ -157,9 +175,11 @@ public class RecipeController(
     [HttpPost]
     public async Task<IActionResult> RemoveRow(int recipeId, int ingredientId)
     {
-        ModelResponse response = await recipeIngredientService.RemoveRecipeIngredientAsync(recipeId, ingredientId);
+        ModelResponse response = await recipeIngredientService
+            .RemoveRecipeIngredientAsync(recipeId, ingredientId, GetUserId()!);
 
         if (response.Status is ResponseStatus.NotFound) return NotFound();
+        if (response.Status is ResponseStatus.Forbidden) return Forbid();
 
         return RedirectToAction(nameof(Edit), new { id = recipeId });
     }

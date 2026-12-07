@@ -1,4 +1,4 @@
-﻿using CookBookApp.Core.Common;
+using CookBookApp.Core.Common;
 using CookBookApp.DTOs.Recipe;
 using CookBookApp.GCommon.Common;
 
@@ -18,9 +18,9 @@ public interface IRecipeService
 
     Task<PaginationResult<RecipeIndexModel>> SearchAsync(int pageNumber, string? nameFilter, int? categoryId, string userId);
 
-    Task DeleteRecipeAsync(int recipeId);
+    Task<ModelResponse> DeleteRecipeAsync(int id, string userId);
 
     Task<ModelResponse> CreateRecipeAsync(RecipeCreateModel model, string userId);
 
-    Task<ModelResponse> EditRecipeAsync(RecipeEditModel model);
+    Task<ModelResponse> EditRecipeAsync(RecipeEditModel model, string userId);
 }

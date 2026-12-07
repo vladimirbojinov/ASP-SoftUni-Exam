@@ -46,12 +46,15 @@ public class RecipeService(
         return new ModelResponse() { Status = ResponseStatus.Success };
     }
 
-    public async Task<ModelResponse> EditRecipeAsync(RecipeEditModel model)
+    public async Task<ModelResponse> EditRecipeAsync(RecipeEditModel model, string userId)
     {
         Recipe? recipe = await recipeRepository.GetByIdAsync(model.Id);
 
         if (recipe is null)
             return new ModelResponse() { Status = ResponseStatus.NotFound };
+
+        if (recipe.CreatedByUserId != userId)
+            return new ModelResponse { Status = ResponseStatus.Forbidden };
 
         if (await categoryRepository.ExistsByIdAsync(model.CategoryId) == false)
         {
@@ -121,14 +124,19 @@ public class RecipeService(
         return new PaginationResult<RecipeIndexModel>(items, totalCount, pageNumber, RecipePageSize);
     }
 
-    public async Task DeleteRecipeAsync(int recipeId)
+    public async Task<ModelResponse> DeleteRecipeAsync(int recipeId, string userId)
     {
         Recipe? recipe = await recipeRepository.GetByIdAsync(recipeId);
 
-        if (recipe is null) return;
+        if (recipe is null)
+            return new ModelResponse { Status = ResponseStatus.NotFound };
+
+        if (recipe.CreatedByUserId != userId)
+            return new ModelResponse { Status = ResponseStatus.Forbidden };
 
         recipeRepository.Remove(recipe);
         await recipeRepository.SaveChangesAsync();
+        return new ModelResponse { Status = ResponseStatus.Success };
     }
 
     public async Task<ModelResponse<RecipeDetailsModel?>> GetRecipeForDetailsAsync(int recipeId, string userId)

@@ -13,12 +13,16 @@ public class RecipeIngredientService(
         IRecipeRepository recipeRepository
     ) : IRecipeIngredientService
 {
-    public async Task<ModelResponse> AddRecipeIngredientAsync(int recipeId, IngredientAddRowModel newIngredient)
+    public async Task<ModelResponse> AddRecipeIngredientAsync
+        (int recipeId, IngredientAddRowModel newIngredient, string userId)
     {
         Recipe? recipe = await recipeRepository.GetByIdAsync(recipeId);
 
-        if (recipe is null) 
-            return new ModelResponse() { Status = ResponseStatus.NotFound };
+        if (recipe is null)
+            return new ModelResponse { Status = ResponseStatus.NotFound };
+
+        if (recipe.CreatedByUserId != userId)
+            return new ModelResponse { Status = ResponseStatus.Forbidden };
 
         Ingredient? ingredient = await ingredientRepository.GetByIdAsync(newIngredient.Id);
 
@@ -68,12 +72,15 @@ public class RecipeIngredientService(
         return recipeIngredients;
     }
 
-    public async Task<ModelResponse> RemoveRecipeIngredientAsync(int recipeId, int ingredientId)
+    public async Task<ModelResponse> RemoveRecipeIngredientAsync(int recipeId, int ingredientId, string userId)
     {
         Recipe? recipe = await recipeRepository.GetByIdAsync(recipeId);
 
         if (recipe is null)
-            return new ModelResponse() { Status = ResponseStatus.NotFound };
+            return new ModelResponse { Status = ResponseStatus.NotFound };
+
+        if (recipe.CreatedByUserId != userId)
+            return new ModelResponse { Status = ResponseStatus.Forbidden };
 
         Ingredient? ingredient = await ingredientRepository.GetByIdAsync(ingredientId);
 
