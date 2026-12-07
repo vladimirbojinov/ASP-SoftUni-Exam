@@ -1,4 +1,4 @@
-﻿using CookBookApp.Data.Repository.Contracts;
+using CookBookApp.Data.Repository.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace CookBookApp.Data.Repository.Common;
@@ -49,11 +49,11 @@ public abstract class BaseRepository<TEntity>(
 
     public void Update(TEntity entity)
     {
-        DbContext.Update(entity);
+        DbSet.Update(entity);
     }
 
     public void UpdateRange(IEnumerable<TEntity> entities)
     {
-        DbContext.UpdateRange(entities);
+        DbSet.UpdateRange(entities);
     }
 }
