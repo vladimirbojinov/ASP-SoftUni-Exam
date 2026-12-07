@@ -172,33 +172,7 @@ public class RecipeService(
 
     public async Task<PaginationResult<RecipeIndexModel>> GetRecipeForIndexAsync(string userId, int pageNumber)
     {
-        pageNumber = Math.Max(pageNumber, 1);
-
-        IQueryable<Recipe> recipes = recipeRepository
-            .GetAllAsNoTracking().Where(r => r.CreatedByUserId == userId);
-
-        return new PaginationResult<RecipeIndexModel>(
-            recipes
-                .OrderBy(r => r.Name)
-                .ThenBy(r => r.Id)
-                .Select(r => new RecipeIndexModel()
-                {
-                    Id = r.Id,
-                    Name = r.Name,
-                    ImageUrl = r.ImageUrl ?? DefaultImageUrl,
-                    PrepTime = r.PrepTime,
-                    CookTime = r.CookTime,
-                    Servings = r.Servings,
-                    IngredientCount = r.RecipesIngredients.Count,
-                    CategoryName = r.Category.Name
-                })
-                .Skip((pageNumber - 1) * RecipePageSize)
-                .Take(RecipePageSize)
-                .ToArray(),
-            recipes.Count(),
-            pageNumber,
-            RecipePageSize
-        );
+        return await SearchAsync(pageNumber, null, null, userId);
     }
 
     public async Task<RecipeCreateModel> GetRecipeForCreateAsync()
