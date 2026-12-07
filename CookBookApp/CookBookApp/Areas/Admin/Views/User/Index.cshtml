@@ -1,0 +1,68 @@
+﻿@using System.Security.Claims
+@model PaginationResult<UserIndexModel>
+@{
+    ViewData["Title"] = "Users";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @error
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<h1 class="mb-4">Users</h1>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th class="w-50">Username</th>
+                <th class="w-25">Role</th>
+                <th class="w-25 text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (!Model.Values.Any())
+        {
+            <tr>
+                <td colspan="3" class="text-center text-muted py-4">No users found.</td>
+            </tr>
+        }
+        @foreach (var u in Model.Values)
+        {
+            <tr>
+                <td>@u.UserName</td>
+                <td>
+                    <span class="badge @(u.IsAdmin ? "bg-danger" : "bg-secondary")">
+                        @(u.IsAdmin ? "Administrator" : "User")
+                    </span>
+                </td>
+                <td class="text-end">
+                    @if (u.Id == currentUserId)
+                    {
+                        <span class="text-muted">You</span>
+                    }
+                    else if (u.IsAdmin)
+                    {
+                        <form asp-area="Admin" asp-controller="User" asp-action="Demote"
+                              asp-route-id="@u.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-warning">Demote</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-area="Admin" asp-controller="User" asp-action="Promote"
+                              asp-route-id="@u.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-success">Promote</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_Pagination" />

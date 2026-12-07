@@ -18,6 +18,7 @@ public static class ServiceCollectionExtension
         services.AddScoped<IRecipeIngredientService, RecipeIngredientService>();
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IIngredientService, IngredientService>();
+        services.AddScoped<IUserService, UserService>();
 
         return services;
     }
