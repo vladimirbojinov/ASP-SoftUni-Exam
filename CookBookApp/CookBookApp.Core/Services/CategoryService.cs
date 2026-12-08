@@ -37,7 +37,11 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
         Category category = await categoryRepository.GetByIdAsync(model.Id)
             ?? throw new ArgumentException("Category not found!");
 
-        if (await categoryRepository.ExistsByNameAsync(model.Name.Trim()))
+        bool alreadyExists = await categoryRepository
+            .GetAllAsNoTracking()
+            .AnyAsync(c => c.Id != model.Id && c.Name.ToLower() == model.Name.Trim().ToLower());
+
+        if (alreadyExists)
             throw new InvalidOperationException("Category already exists!");
 
         category.Name = model.Name.Trim();
