@@ -68,6 +68,15 @@ public class UserService(UserManager<ApplicationUser> userManager) : IUserServic
             return new ModelResponse() { Status = ResponseStatus.InvalidOperation, Message = "You cannot demote yourself." };
         }
 
+        if (await userManager.IsInRoleAsync(user, Administrator) == false)
+        {
+            return new ModelResponse
+            {
+                Status = ResponseStatus.InvalidOperation,
+                Message = "User is not an administrator."
+            };
+        }
+
         await userManager.RemoveFromRoleAsync(user, Administrator);
         await userManager.AddToRoleAsync(user, User);
 
