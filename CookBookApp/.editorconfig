@@ -178,3 +178,11 @@ dotnet_naming_rule.async_methods_should_end_with_async.severity = none
 [**/Repository/*.cs]
 dotnet_diagnostic.CA1304.severity = none
 dotnet_diagnostic.CA1311.severity = none
+
+# ==============================================================================
+# Unit Tests (Allow underscores in test names & skip Async suffix)
+# ==============================================================================
+[*{Test,Tests}.cs]
+dotnet_naming_rule.async_methods_should_end_with_async.severity = none
+dotnet_naming_rule.types_and_members_should_be_pascal_case.severity = none
+dotnet_diagnostic.CA1707.severity = none  # Allow underscores in identifiers
