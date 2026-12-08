@@ -94,7 +94,7 @@ public class RecipeService(
 
         if (!string.IsNullOrWhiteSpace(nameFilter))
         {
-            recipesQuery = recipesQuery.Where(r => r.Name.Contains(nameFilter.Trim()));
+            recipesQuery = recipesQuery.Where(r => r.Name.ToLower().Contains(nameFilter.Trim().ToLower()));
         }
 
         if (categoryId is > 0)
