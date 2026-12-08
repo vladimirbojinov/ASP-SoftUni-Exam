@@ -3,6 +3,7 @@ using CookBookApp.Data.Repository.Contracts;
 using CookBookApp.DTOs.Ingredient;
 using CookBookApp.GCommon.Common;
 using CookBookApp.Models;
+using Microsoft.EntityFrameworkCore;
 using static CookBookApp.GCommon.Constants.ApplicationConstants.PageSize;
 
 namespace CookBookApp.Core.Services;
@@ -34,9 +35,13 @@ public class IngredientService(IIngredientRepository ingredientRepository) : IIn
     public async Task EditIngredientAsync(IngredientEditModel model)
     {
         Ingredient ingredient = await ingredientRepository.GetByIdAsync(model.Id)
-            ?? throw new ArgumentException("Ingredient not found!");
+        ?? throw new ArgumentException("Ingredient not found!");
 
-        if (await ingredientRepository.ExistsByNameAsync(model.Name.Trim()))
+        bool alreadyExists = await ingredientRepository
+            .GetAllAsNoTracking()
+            .AnyAsync(i => i.Id != model.Id && i.Name.ToLower() == model.Name.Trim().ToLower());
+
+        if (alreadyExists)
             throw new InvalidOperationException("Ingredient already exists!");
 
         ingredient.Name = model.Name.Trim();
