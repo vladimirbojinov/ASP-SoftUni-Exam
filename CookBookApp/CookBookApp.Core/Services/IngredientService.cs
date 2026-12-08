@@ -85,7 +85,9 @@ public class IngredientService(IIngredientRepository ingredientRepository) : IIn
         IQueryable<Ingredient> ingredients = ingredientRepository.GetAllAsNoTracking();
 
         return new PaginationResult<IngredientIndexModel>(
-            ingredients
+            await ingredients
+                .OrderBy(i => i.Name)
+                .ThenBy(i => i.Id)
                 .Select(i => new IngredientIndexModel()
                 {
                     Id = i.Id,
@@ -94,8 +96,8 @@ public class IngredientService(IIngredientRepository ingredientRepository) : IIn
                 })
                 .Skip((pageNumber - 1) * IngredientPageSize)
                 .Take(IngredientPageSize)
-                .ToArray(),
-            ingredients.Count(),
+                .ToArrayAsync(),
+            await ingredients.CountAsync(),
             pageNumber,
             IngredientPageSize
         );
