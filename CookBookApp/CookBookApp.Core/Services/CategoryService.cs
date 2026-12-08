@@ -1,4 +1,5 @@
 using CookBookApp.Core.Contracts;
+using CookBookApp.Data.Repository;
 using CookBookApp.Data.Repository.Contracts;
 using CookBookApp.DTOs.Category;
 using CookBookApp.GCommon.Common;
@@ -27,6 +28,9 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
     {
         Category category = await categoryRepository.GetByIdAsync(id)
             ?? throw new ArgumentException("Category not found!");
+
+        if (category.Recipes.Count > 0)
+            throw new InvalidOperationException("Cannot delete a category that has recipes!");
 
         categoryRepository.Remove(category);
         await categoryRepository.SaveChangesAsync();

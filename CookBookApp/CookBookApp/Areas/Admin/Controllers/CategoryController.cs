@@ -1,4 +1,4 @@
-﻿using CookBookApp.Core.Contracts;
+using CookBookApp.Core.Contracts;
 using CookBookApp.DTOs.Category;
 using CookBookApp.GCommon.Common;
 using CookBookApp.GCommon.Constants;
@@ -107,6 +107,12 @@ public class CategoryController(ICategoryService categoryService) : ApplicationC
         catch (ArgumentException)
         {
             return NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            CategoryDeleteModel model = await categoryService.GetCategoryForDeleteAsync(id);
+            return View("Delete", model);
         }
     }
 }
