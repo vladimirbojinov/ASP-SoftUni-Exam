@@ -20,6 +20,7 @@ public class HomeController : ApplicationController
     }
 
     [AllowAnonymous]
+    [IgnoreAntiforgeryToken]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error(int statusCode = 500)
     {
@@ -31,7 +32,7 @@ public class HomeController : ApplicationController
             400 => ("Bad request", "The request could not be understood. Please check the address or form data and try again."),
             403 => ("Access denied", "You don't have permission to view this page."),
             404 => ("Page not found", "We couldn't find the page you were looking for."),
-            _ => ("Error", "Unexpected error occurred. Please contact support!.")
+            _ => ("Error", "Unexpected error occurred. Please contact support!")
         };
 
         ViewData["StatusCode"] = code;

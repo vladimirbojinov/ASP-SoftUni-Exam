@@ -1,4 +1,4 @@
-﻿using CookBookApp.Core.Common;
+using CookBookApp.Core.Common;
 using CookBookApp.Core.Contracts;
 using CookBookApp.DTOs.ShoppingList;
 using CookBookApp.GCommon.Common;
@@ -28,6 +28,7 @@ public class ShoppingListController(IShoppingListService shoppingListService) : 
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpPost]
     public async Task<IActionResult> Remove(int id)
     {
         ModelResponse result = await shoppingListService.RemoveAsync(GetUserId()!, id);
@@ -61,6 +62,7 @@ public class ShoppingListController(IShoppingListService shoppingListService) : 
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpPost]
     public async Task<IActionResult> ClearAll()
     {
         await shoppingListService.ClearAllAsync(GetUserId()!);

@@ -1,4 +1,4 @@
-﻿using CookBookApp.Core.Contracts;
+using CookBookApp.Core.Contracts;
 using CookBookApp.Core.Services;
 using CookBookApp.Data;
 using CookBookApp.Data.Repository;
@@ -56,7 +56,6 @@ public static class ServiceCollectionExtension
             options.Password.RequireUppercase = false;
             options.Password.RequireLowercase = false;
             options.Password.RequireDigit = false;
-            options.Password.RequireUppercase = false;
             options.Password.RequireNonAlphanumeric = false;
             options.User.RequireUniqueEmail = true;
             options.SignIn.RequireConfirmedAccount = false;
