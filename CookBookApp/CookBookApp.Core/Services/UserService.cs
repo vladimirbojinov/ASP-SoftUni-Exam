@@ -5,6 +5,7 @@ using CookBookApp.GCommon.Common;
 using CookBookApp.GCommon.Enums;
 using CookBookApp.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using static CookBookApp.GCommon.Constants.ApplicationConstants.PageSize;
 using static CookBookApp.GCommon.Constants.Roles;
 
@@ -14,25 +15,31 @@ public class UserService(UserManager<ApplicationUser> userManager) : IUserServic
 {
     public async Task<PaginationResult<UserIndexModel>> GetUserForIndexAsync(int pageNumber)
     {
-        ApplicationUser[] users = userManager.Users.ToArray();
+        pageNumber = Math.Max(pageNumber, 1);
 
-        return new PaginationResult<UserIndexModel>(
-            users
-                .OrderBy(u => u.UserName)
-                .ThenBy(u => u.Id)
-                .Select(u => new UserIndexModel
-                {
-                    Id = u.Id,
-                    UserName = u.UserName ?? "N/A",
-                    IsAdmin = userManager.IsInRoleAsync(u, Administrator).Result
-                })
+        int totalCount = await userManager.Users.CountAsync();
+
+        ApplicationUser[] pageUsers = await userManager.Users
+            .OrderBy(u => u.UserName)
+            .ThenBy(u => u.Id)
             .Skip((pageNumber - 1) * UserPageSize)
             .Take(UserPageSize)
-            .ToArray(),
-            users.Length,
-            pageNumber,
-            UserPageSize
-        );
+            .ToArrayAsync();
+
+        HashSet<string> adminIds = (await userManager.GetUsersInRoleAsync(Administrator))
+            .Select(u => u.Id)
+            .ToHashSet();
+
+        UserIndexModel[] models = pageUsers
+            .Select(u => new UserIndexModel
+            {
+                Id = u.Id,
+                UserName = u.UserName ?? "N/A",
+                IsAdmin = adminIds.Contains(u.Id)
+            })
+            .ToArray();
+
+        return new PaginationResult<UserIndexModel>(models, totalCount, pageNumber, UserPageSize);
     }
 
     public async Task<ModelResponse> PromoteUserAsync(string userId)
