@@ -68,7 +68,8 @@ public class ShoppingListService(
         {
             ShoppingList? existingShoppingRow = currentShoppingList
                 .FirstOrDefault(sl => sl.IngredientId == model.IngredientId &&
-                                sl.MeasurementUnit == model.MeasurementUnit);
+                                sl.MeasurementUnit == model.MeasurementUnit &&
+                                sl.IsChecked == false);
 
             if (existingShoppingRow is null)
             {
