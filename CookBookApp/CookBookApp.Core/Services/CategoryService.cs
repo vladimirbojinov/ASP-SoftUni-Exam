@@ -69,6 +69,7 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
 
         return new CategoryEditModel()
         {
+            Id = category.Id,
             Name = category.Name
         };
     }
